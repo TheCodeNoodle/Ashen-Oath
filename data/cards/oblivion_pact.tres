@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"oblivion_pact"
+card_name = "Oblivion Pact"
+description = "Ethereal. Gain 2 Energy, 2 Oath Charges, and draw 4 cards. Exhaust."
+card_type = 1
+rarity = 3
+target_type = 3
+cost = 2
+exhausts = true
+ethereal = true
+oath_charge_gain = 2
+draw_count = 4
+energy_gain = 2
+upgraded_description = "Ethereal. Gain 3 Energy, 2 Oath Charges, and draw 4 cards. Exhaust."
+upgrade_energy_bonus = 1

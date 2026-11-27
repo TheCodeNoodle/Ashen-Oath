@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"twin_strike"
+card_name = "Twin Strike"
+description = "Deal 4 damage 2 times."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+base_damage = 4
+hit_count = 2
+upgraded_description = "Deal 5 damage 2 times."
+upgrade_damage_bonus = 1

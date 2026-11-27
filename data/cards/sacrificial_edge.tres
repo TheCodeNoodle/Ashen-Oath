@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"sacrificial_edge"
+card_name = "Sacrificial Edge"
+description = "Deal 10 damage. Exhaust 1 random card from hand."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+base_damage = 10
+custom_effects = Array[Dictionary]([{"amount": 1, "type": "exhaust_random_card_in_hand"}])
+upgraded_description = "Deal 13 damage. Exhaust 1 random card from hand."
+upgrade_damage_bonus = 3

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"oathbound_cleave"
+card_name = "Oathbound Cleave"
+description = "Deal 8 damage + 3 per active Oath to ALL enemies."
+card_type = 0
+rarity = 2
+target_type = 2
+cost = 2
+base_damage = 8
+custom_effects = Array[Dictionary]([{"per_oath": 3, "target": "all_enemies", "type": "damage_per_active_oath"}])
+upgraded_description = "Deal 11 damage + 3 per active Oath to ALL enemies."
+upgrade_damage_bonus = 3

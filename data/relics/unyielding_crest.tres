@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"unyielding_crest"
+relic_name = "Unyielding Crest"
+description = "At the start of your turn, if you have 0 Block, gain 4 Block."
+rarity = 3
+trigger = 3
+effects = Array[Dictionary]([{"amount": 4, "condition": {"no_block": true}, "trigger": 3, "type": "gain_block"}])

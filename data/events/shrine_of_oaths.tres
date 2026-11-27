@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"shrine_of_oaths"
+title = "Shrine of Oaths"
+description = "A cracked obsidian altar hums with forgotten vows."
+acts = Array[int]([1, 2, 3])
+choices = Array[Dictionary]([{"condition": {"min_hp": 7, "requires_unowned_oath": true}, "effects": [{"amount": 6, "type": "lose_hp"}, {"type": "bind_random_oath"}], "label": "Swear a Random Oath (-6 HP)", "outcome_text": "An Oath binds itself to your soul."}, {"condition": {}, "effects": [{"amount": 20, "type": "gain_gold"}], "label": "Shatter the Altar (+20 Gold)", "outcome_text": "You pry 20 Gold from the ruins."}])

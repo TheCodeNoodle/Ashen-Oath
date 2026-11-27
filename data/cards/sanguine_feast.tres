@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"sanguine_feast"
+card_name = "Sanguine Feast"
+description = "Deal 8 damage. If enemy is Bleeding, heal 4 HP. Exhaust."
+card_type = 0
+rarity = 2
+target_type = 1
+cost = 1
+exhausts = true
+base_damage = 8
+custom_effects = Array[Dictionary]([{"condition": {"target_has_status": 7}, "then_effects": [{"amount": 4, "type": "heal"}], "type": "conditional_bonus"}])
+upgraded_description = "Deal 12 damage. If enemy is Bleeding, heal 4 HP. Exhaust."
+upgrade_damage_bonus = 4

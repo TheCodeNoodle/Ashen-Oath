@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"living_fortress"
+card_name = "Living Fortress"
+description = "Gain 12 Block. At the start of every turn, gain 4 Block."
+card_type = 2
+rarity = 3
+target_type = 3
+cost = 2
+base_block = 12
+custom_effects = Array[Dictionary]([{"amount": 4, "trigger": 3, "type": "gain_block"}])
+upgraded_description = "Gain 16 Block. At the start of every turn, gain 6 Block."
+upgrade_block_bonus = 4
+upgrade_custom_effect_bonuses = Array[int]([2])

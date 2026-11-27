@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"crimson_tithe"
+card_name = "Crimson Tithe"
+description = "Deal 14 damage. Heal 6 HP. Exhaust."
+card_type = 0
+rarity = 3
+target_type = 1
+cost = 1
+exhausts = true
+base_damage = 14
+base_heal = 6
+upgraded_description = "Deal 18 damage. Heal 8 HP. Exhaust."
+upgrade_damage_bonus = 4
+upgrade_heal_bonus = 2

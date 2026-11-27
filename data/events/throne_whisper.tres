@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"throne_whisper"
+title = "Whisper of the Throne"
+description = "Ashen banners hang before the final sanctum."
+acts = Array[int]([3])
+choices = Array[Dictionary]([{"condition": {"min_hp": 13, "requires_unowned_relic": true}, "effects": [{"amount": 12, "type": "lose_hp"}, {"type": "gain_random_relic"}, {"type": "gain_random_potion"}], "label": "Sacrifice Blood (-12 HP, Gain Relic & Potion)", "outcome_text": "You claim power for the final battle."}, {"condition": {}, "effects": [{"amount": 45, "type": "gain_gold"}], "label": "Claim War Chest (+45 Gold)", "outcome_text": "You take 45 Gold from the fallen guard."}])

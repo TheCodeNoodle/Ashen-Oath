@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"pyre_detonation"
+card_name = "Pyre Detonation"
+description = "Deal 4 damage, then deal damage equal to enemy's Burn."
+card_type = 0
+rarity = 2
+target_type = 1
+cost = 1
+base_damage = 4
+custom_effects = Array[Dictionary]([{"multiplier": 1.0, "target": "enemy", "type": "detonate_burn"}])
+upgraded_description = "Deal 7 damage, then deal damage equal to enemy's Burn."
+upgrade_damage_bonus = 3

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"oath_conduit"
+card_name = "Oath Conduit"
+description = "At the start of your turn, gain 1 Oath Charge."
+card_type = 2
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"amount": 1, "trigger": 3, "type": "gain_oath_charges"}])
+upgraded_description = "At the start of your turn, gain 1 Oath Charge."
+upgrade_cost = 0

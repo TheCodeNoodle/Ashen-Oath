@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"oath_mirror"
+relic_name = "Oath Mirror"
+description = "When playing an Attack with 2+ Oath Charges, gain 3 Block."
+rarity = 3
+trigger = 5
+effects = Array[Dictionary]([{"amount": 3, "condition": {"card_type": 0, "oath_charges_gte": 2}, "trigger": 5, "type": "gain_block"}])

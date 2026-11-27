@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"zealots_insight"
+card_name = "Zealot's Insight"
+description = "Draw 1 card, plus 1 card per active Oath."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 1
+draw_count = 1
+custom_effects = Array[Dictionary]([{"per_oath": 1, "type": "draw_per_active_oath"}])
+upgraded_description = "Draw 1 card, plus 1 card per active Oath."
+upgrade_cost = 0

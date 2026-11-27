@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"temper_steel"
+card_name = "Temper Steel"
+description = "Gain 5 Block. Upgrade 2 random cards in hand this combat."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 1
+base_block = 5
+custom_effects = Array[Dictionary]([{"amount": 2, "type": "upgrade_hand_this_combat"}])
+upgraded_description = "Gain 7 Block. Upgrade 3 random cards in hand this combat."
+upgrade_block_bonus = 2
+upgrade_custom_effect_bonuses = Array[int]([1])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"alchemists_wreck"
+title = "Alchemist's Wreck"
+description = "Shattered vials litter an overturned apothecary wagon."
+acts = Array[int]([1, 2])
+choices = Array[Dictionary]([{"condition": {"requires_potion_slot": true}, "effects": [{"type": "gain_random_potion"}], "label": "Salvage a Potion", "outcome_text": "You recover an intact potion."}, {"condition": {}, "effects": [{"amount": 22, "type": "gain_gold"}], "label": "Loot the Coinbox (+22 Gold)", "outcome_text": "You gather 22 Gold from the wreckage."}])

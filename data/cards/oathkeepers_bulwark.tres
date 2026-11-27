@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"oathkeepers_bulwark"
+card_name = "Oathkeeper's Bulwark"
+description = "Requires 2 Oath Charges. Retain. Gain 24 Block."
+card_type = 1
+rarity = 3
+target_type = 3
+cost = 2
+oath_charge_cost = 2
+retain = true
+base_block = 24
+upgraded_description = "Requires 2 Oath Charges. Retain. Gain 30 Block."
+upgrade_block_bonus = 6

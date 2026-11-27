@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"executioners_vow"
+card_name = "Executioner's Vow"
+description = "Deal 14 damage. If enemy is Vulnerable, gain 1 Energy & 1 Oath Charge."
+card_type = 0
+rarity = 2
+target_type = 1
+cost = 2
+base_damage = 14
+custom_effects = Array[Dictionary]([{"condition": {"target_has_status": 2}, "then_effects": [{"amount": 1, "type": "gain_energy"}, {"amount": 1, "type": "gain_oath_charges"}], "type": "conditional_bonus"}])
+upgraded_description = "Deal 18 damage. If enemy is Vulnerable, gain 1 Energy & 1 Oath Charge."
+upgrade_damage_bonus = 4

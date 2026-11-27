@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"forsaken_toll"
+title = "The Forsaken Toll"
+description = "A silent ferryman blocks the bridge with an outstretched palm."
+acts = Array[int]([2, 3])
+choices = Array[Dictionary]([{"condition": {"min_gold": 40, "requires_unowned_relic": true}, "effects": [{"amount": -40, "type": "gain_gold"}, {"type": "gain_random_relic"}], "label": "Pay 40 Gold for a Relic", "outcome_text": "The ferryman drops an ancient relic into your pack."}, {"condition": {"min_hp": 6}, "effects": [{"amount": 5, "type": "lose_hp"}, {"type": "remove_random_card"}], "label": "Cut Through (-5 HP, Remove 1 Random Card)", "outcome_text": "You force passage, shedding dead weight."}])

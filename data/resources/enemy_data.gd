@@ -26,6 +26,24 @@ extends Resource
 @export var intent_pattern: Array[Dictionary] = []
 ## Legacy option; state-machine enemies ignore this and follow deterministic transitions.
 @export var randomize_pattern: bool = false
+## Optional multi-phase boss definitions:
+## [{"phase_number": 2, "phase_name": "Unbound", "hp_threshold_ratio": 0.5, "entry_state": &"...", "cleanse_debuffs": true, "gain_block": 20, "gain_strength": 3}]
+@export var phases: Array[Dictionary] = []
+
+
+func get_triggered_phase(current_hp: int, max_hp_val: int, current_phase: int) -> Dictionary:
+	if phases.is_empty() or current_hp <= 0:
+		return {}
+	var hp_ratio: float = float(current_hp) / maxf(1.0, float(max_hp_val))
+	var best_phase: Dictionary = {}
+	var best_num: int = current_phase
+	for phase in phases:
+		var p_num: int = int(phase.get("phase_number", 1))
+		var threshold: float = float(phase.get("hp_threshold_ratio", 0.5))
+		if p_num > best_num and hp_ratio <= threshold:
+			best_num = p_num
+			best_phase = phase
+	return best_phase
 
 
 func uses_state_machine() -> bool:

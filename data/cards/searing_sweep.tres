@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"searing_sweep"
+card_name = "Searing Sweep"
+description = "Deal 4 damage and apply 2 Burn to ALL enemies."
+card_type = 0
+rarity = 1
+target_type = 2
+cost = 1
+base_damage = 4
+custom_effects = Array[Dictionary]([{"amount": 2, "status": 6, "target": "all_enemies", "type": "apply_status"}])
+upgraded_description = "Deal 6 damage and apply 3 Burn to ALL enemies."
+upgrade_damage_bonus = 2
+upgrade_custom_effect_bonuses = Array[int]([1])

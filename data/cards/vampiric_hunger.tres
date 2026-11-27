@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"vampiric_hunger"
+card_name = "Vampiric Hunger"
+description = "Whenever you play an Attack, heal 2 HP."
+card_type = 2
+rarity = 3
+target_type = 3
+cost = 2
+custom_effects = Array[Dictionary]([{"amount": 2, "condition": {"card_type": 0}, "trigger": 5, "type": "heal"}])
+upgraded_description = "Whenever you play an Attack, heal 2 HP."
+upgrade_cost = 1

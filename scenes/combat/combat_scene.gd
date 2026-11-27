@@ -27,6 +27,8 @@ const OATH_PATHS: Array[String] = [
 @onready var deck_button: Button = %DeckButton
 @onready var oaths_button: Button = %OathsButton
 @onready var menu_button: Button = %MenuButton
+@onready var potions_hbox: HBoxContainer = %PotionsHBox
+@onready var powers_label: Label = %PowersLabel
 
 @onready var player_hp_bar: ProgressBar = %PlayerHPBar
 @onready var player_arena_label: Label = %PlayerArenaLabel
@@ -59,6 +61,7 @@ const OATH_PATHS: Array[String] = [
 @onready var close_oaths_button: Button = %CloseOathsButton
 
 var _selected_hand_index: int = -1
+var _selected_potion_index: int = -1
 var _enemy_widgets: Array[Dictionary] = []
 var _encounter_number: int = 0
 var _current_reward_choices: Array[CardData] = []
@@ -104,6 +107,7 @@ func _connect_signals() -> void:
 	GameState.oath_charges_changed.connect(_on_oath_charges_changed)
 	GameState.deck_updated.connect(_on_deck_updated)
 	GameState.oaths_updated.connect(_on_oaths_updated)
+	GameState.potions_updated.connect(_refresh_potions_ui)
 
 	combat_manager.state_changed.connect(_on_combat_state_changed)
 	combat_manager.combat_started.connect(_on_combat_started)
@@ -113,6 +117,8 @@ func _connect_signals() -> void:
 	combat_manager.player_statuses_changed.connect(_on_player_statuses_changed)
 	combat_manager.piles_updated.connect(_on_piles_updated)
 	combat_manager.enemy_updated.connect(_on_enemy_updated)
+	combat_manager.enemy_phase_changed.connect(_on_enemy_phase_changed)
+	combat_manager.powers_changed.connect(_on_powers_changed)
 	combat_manager.combat_ended.connect(_on_combat_ended)
 
 
@@ -169,6 +175,65 @@ func _refresh_top_hud() -> void:
 	_on_deck_updated()
 	_on_oaths_updated()
 	_refresh_relics_label()
+	_refresh_potions_ui()
+	_on_powers_changed(combat_manager.active_powers)
+
+
+func _on_powers_changed(powers: Array[Dictionary]) -> void:
+	if powers.is_empty():
+		powers_label.text = "Active Powers: None"
+		return
+	var names: Array[String] = []
+	for p in powers:
+		names.append(str(p.get("name", "Power")))
+	powers_label.text = "Active Powers: %s" % ", ".join(names)
+
+
+func _on_enemy_phase_changed(_enemy_index: int, phase_num: int, phase_name: String) -> void:
+	hint_label.text = "Boss entered Phase %d: %s!" % [phase_num, phase_name]
+
+
+func _refresh_potions_ui() -> void:
+	for child in potions_hbox.get_children():
+		child.queue_free()
+
+	if GameState.potions.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "(Empty)"
+		potions_hbox.add_child(empty_lbl)
+		return
+
+	for i in GameState.potions.size():
+		var p: PotionData = GameState.potions[i]
+		var btn := Button.new()
+		btn.text = "%s%s" % ["* " if i == _selected_potion_index else "", p.potion_name]
+		btn.tooltip_text = p.description
+		btn.disabled = combat_manager.state != GameEnums.CombatState.PLAYER_TURN
+		btn.pressed.connect(_on_potion_pressed.bind(i))
+		potions_hbox.add_child(btn)
+
+
+func _on_potion_pressed(potion_index: int) -> void:
+	if combat_manager.state != GameEnums.CombatState.PLAYER_TURN:
+		return
+	if potion_index < 0 or potion_index >= GameState.potions.size():
+		return
+	var p: PotionData = GameState.potions[potion_index]
+	if p.target_type == GameEnums.TargetType.SINGLE_ENEMY:
+		_selected_hand_index = -1
+		_selected_potion_index = -1 if _selected_potion_index == potion_index else potion_index
+		hint_label.text = (
+			"Selected Potion: %s — Click a living enemy." % p.potion_name
+			if _selected_potion_index != -1
+			else "Potion cancelled."
+		)
+		_refresh_potions_ui()
+		_rebuild_hand_ui()
+	else:
+		_selected_potion_index = -1
+		if combat_manager.use_potion(potion_index, -1):
+			hint_label.text = "Used %s!" % p.potion_name
+			_refresh_potions_ui()
 
 
 func _on_gold_changed(new_gold: int) -> void:
@@ -299,6 +364,12 @@ func _on_combat_ended(victory: bool) -> void:
 		var reward_summary := "Gained %d Gold." % gold_gain
 		if bonus_relic != null:
 			reward_summary += "\nRelic Reward: %s (%s)" % [bonus_relic.relic_name, bonus_relic.description]
+
+		var potion_chance: float = 0.75 if node_type == GameEnums.MapNodeType.ELITE_COMBAT else 0.40
+		if GameState.can_add_potion() and node_type != GameEnums.MapNodeType.BOSS and randf() < potion_chance:
+			var drop_potion: PotionData = RunContentHelper.get_random_potion()
+			if drop_potion != null and GameState.add_potion(drop_potion):
+				reward_summary += "\nPotion Drop: %s (%s)" % [drop_potion.potion_name, drop_potion.description]
 
 		if is_map_run and node_type == GameEnums.MapNodeType.BOSS and GameState.current_act >= GameState.MAX_ACTS:
 			# Defeated Act III Final Boss!
@@ -584,7 +655,9 @@ func _update_enemy_widget(enemy_index: int, enemy_state: Dictionary) -> void:
 	var is_alive: bool = cur_hp > 0
 
 	var name_lbl: Label = w["name"]
-	name_lbl.text = data.enemy_name if is_alive else "%s (Dead)" % data.enemy_name
+	var phase_num: int = int(enemy_state.get("phase", 1))
+	var phase_suffix: String = " [Phase %d]" % phase_num if phase_num > 1 else ""
+	name_lbl.text = "%s%s" % [data.enemy_name, phase_suffix] if is_alive else "%s (Dead)" % data.enemy_name
 
 	var hp_bar: ProgressBar = w["hp_bar"]
 	hp_bar.max_value = max_hp
@@ -663,6 +736,8 @@ func _rebuild_hand_ui() -> void:
 
 
 func _is_selecting_single_enemy_target() -> bool:
+	if _selected_potion_index >= 0 and _selected_potion_index < GameState.potions.size():
+		return GameState.potions[_selected_potion_index].target_type == GameEnums.TargetType.SINGLE_ENEMY
 	if _selected_hand_index < 0 or _selected_hand_index >= combat_manager.hand.size():
 		return false
 	var card: CardData = combat_manager.hand[_selected_hand_index]
@@ -701,6 +776,18 @@ func _on_enemy_panel_gui_input(event: InputEvent, enemy_index: int) -> void:
 
 
 func _on_enemy_targeted(enemy_index: int) -> void:
+	if _selected_potion_index >= 0 and _selected_potion_index < GameState.potions.size():
+		var pot: PotionData = GameState.potions[_selected_potion_index]
+		var pot_idx := _selected_potion_index
+		_selected_potion_index = -1
+		if combat_manager.use_potion(pot_idx, enemy_index):
+			hint_label.text = "Used %s!" % pot.potion_name
+		else:
+			hint_label.text = "Invalid potion target!"
+		_refresh_potions_ui()
+		_refresh_all_enemy_target_buttons()
+		return
+
 	if _selected_hand_index < 0 or _selected_hand_index >= combat_manager.hand.size():
 		return
 
@@ -716,10 +803,12 @@ func _on_enemy_targeted(enemy_index: int) -> void:
 
 
 func _clear_card_selection() -> void:
-	if _selected_hand_index == -1:
+	if _selected_hand_index == -1 and _selected_potion_index == -1:
 		return
 	_selected_hand_index = -1
+	_selected_potion_index = -1
 	hint_label.text = "Selection cancelled. Click a card to play it."
+	_refresh_potions_ui()
 	_rebuild_hand_ui()
 
 

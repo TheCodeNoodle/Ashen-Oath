@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"charged_lunge"
+card_name = "Charged Lunge"
+description = "Deal 5 damage, plus 2 damage per Oath Charge."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+base_damage = 5
+custom_effects = Array[Dictionary]([{"per_charge": 2, "target": "enemy", "type": "damage_per_oath_charge"}])
+upgraded_description = "Deal 8 damage, plus 2 damage per Oath Charge."
+upgrade_damage_bonus = 3

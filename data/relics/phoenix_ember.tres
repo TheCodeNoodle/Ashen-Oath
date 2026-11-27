@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"phoenix_ember"
+relic_name = "Phoenix Ember"
+description = "Whenever a card is Exhausted, deal 4 damage to ALL enemies."
+rarity = 3
+trigger = 9
+effects = Array[Dictionary]([{"amount": 4, "target": "all_enemies", "trigger": 9, "type": "damage"}])

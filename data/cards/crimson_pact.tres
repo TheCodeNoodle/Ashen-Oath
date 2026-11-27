@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"crimson_pact"
+card_name = "Crimson Pact"
+description = "Whenever you play an Attack, gain 2 Block."
+card_type = 2
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"amount": 2, "condition": {"card_type": 0}, "trigger": 5, "type": "gain_block"}])
+upgraded_description = "Whenever you play an Attack, gain 3 Block."
+upgrade_custom_effect_bonuses = Array[int]([1])

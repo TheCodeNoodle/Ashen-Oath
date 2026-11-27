@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"sanctified_aegis"
+card_name = "Sanctified Aegis"
+description = "Gain 4 Block, plus 3 Block per Oath Charge."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 1
+base_block = 4
+custom_effects = Array[Dictionary]([{"per_charge": 3, "type": "block_per_oath_charge"}])
+upgraded_description = "Gain 7 Block, plus 3 Block per Oath Charge."
+upgrade_block_bonus = 3

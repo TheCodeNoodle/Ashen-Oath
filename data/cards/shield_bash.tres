@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"shield_bash"
+card_name = "Shield Bash"
+description = "Deal 5 damage. Gain 5 Block."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+base_damage = 5
+base_block = 5
+upgraded_description = "Deal 7 damage. Gain 7 Block."
+upgrade_damage_bonus = 2
+upgrade_block_bonus = 2

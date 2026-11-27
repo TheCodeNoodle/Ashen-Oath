@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"blight_weaver"
+enemy_name = "Blight Weaver"
+max_hp = 50
+act = 2
+is_elite = false
+is_boss = false
+initial_state = &"cinder_web"
+ai_states = {"cinder_web": {"intent": {"amount": 3, "status": 6, "target": "player", "type": 5}, "next_state": "toxic_lash"}, "enfeeble": {"intent": {"amount": 2, "status": 3, "target": "player", "type": 5}, "next_state": "cinder_web"}, "toxic_lash": {"intent": {"damage": 10, "type": 0}, "next_state": "enfeeble"}}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"mire_slime"
+enemy_name = "Mire Slime"
+max_hp = 40
+act = 1
+is_elite = false
+is_boss = false
+initial_state = &"acid_spit"
+ai_states = {"acid_spit": {"intent": {"amount": 2, "status": 4, "target": "player", "type": 5}, "next_state": "slam"}, "slam": {"intent": {"damage": 8, "type": 0}, "next_state": "split_mend"}, "split_mend": {"intent": {"heal": 5, "type": 7}, "next_state": "acid_spit"}}

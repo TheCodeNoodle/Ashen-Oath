@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ember_bellows"
+relic_name = "Ember Bellows"
+description = "At the end of your turn, apply 1 Burn to ALL enemies."
+rarity = 2
+trigger = 4
+effects = Array[Dictionary]([{"amount": 1, "status": 6, "target": "all_enemies", "trigger": 4, "type": "apply_status"}])

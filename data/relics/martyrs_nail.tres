@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"martyrs_nail"
+relic_name = "Martyr's Nail"
+description = "Whenever you take HP damage in combat, gain 1 Oath Charge."
+rarity = 2
+trigger = 6
+effects = Array[Dictionary]([{"amount": 1, "trigger": 6, "type": "gain_oath_charges"}])

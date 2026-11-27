@@ -1,46 +1,15 @@
 [gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_res"]
 
 [resource]
-script = ExtResource("1_enemy")
+script = ExtResource("1_res")
 id = &"hollow_king"
 enemy_name = "The Hollow King"
-max_hp = 180
+max_hp = 200
 act = 3
 is_elite = false
 is_boss = true
 initial_state = &"crown_ward"
-ai_states = {
-&"crown_ward": {
-"intent": {
-"block": 16,
-"type": 2
-},
-"next_state": &"siphon"
-},
-&"frenzy": {
-"intent": {
-"damage": 8,
-"hits": 3,
-"type": 1
-},
-"next_state": &"crown_ward"
-},
-&"judgment": {
-"intent": {
-"damage": 20,
-"type": 0
-},
-"next_state": &"frenzy"
-},
-&"siphon": {
-"intent": {
-"amount": 2,
-"status": 2,
-"target": "player",
-"type": 5
-},
-"next_state": &"judgment"
-}
-}
+ai_states = {"crown_ward": {"intent": {"block": 14, "type": 2}, "next_state": "siphon"}, "frenzy": {"intent": {"damage": 7, "hits": 3, "type": 1}, "next_state": "crown_ward"}, "hollow_tribute": {"intent": {"heal": 10, "type": 7}, "next_state": "obliteration"}, "judgment": {"intent": {"damage": 18, "type": 0}, "next_state": "frenzy"}, "obliteration": {"intent": {"damage": 24, "type": 0}, "next_state": "soul_shatter"}, "siphon": {"intent": {"amount": 2, "status": 2, "target": "player", "type": 5}, "next_state": "judgment"}, "soul_shatter": {"intent": {"block": 10, "damage": 14, "type": 3}, "next_state": "void_storm"}, "void_storm": {"intent": {"damage": 8, "hits": 3, "type": 1}, "next_state": "hollow_tribute"}}
+phases = Array[Dictionary]([{"cleanse_debuffs": true, "entry_state": "soul_shatter", "gain_block": 20, "gain_strength": 3, "hp_threshold_ratio": 0.5, "phase_name": "Unbound Hollow", "phase_number": 2}])

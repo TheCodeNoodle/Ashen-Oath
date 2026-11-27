@@ -46,6 +46,8 @@ enum RelicTrigger {
 	ON_DAMAGE_TAKEN,
 	ON_ENEMY_DEFEATED,
 	ON_COMBAT_END,
+	ON_EXHAUST,
+	ON_POTION_USED,
 }
 
 enum CombatState {

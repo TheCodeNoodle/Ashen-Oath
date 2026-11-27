@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"hollow_absolution"
+card_name = "Hollow Absolution"
+description = "Requires 2 Oath Charges. Deal 28 damage and apply 3 Vulnerable."
+card_type = 0
+rarity = 3
+target_type = 1
+cost = 2
+oath_charge_cost = 2
+base_damage = 28
+custom_effects = Array[Dictionary]([{"amount": 3, "status": 2, "target": "enemy", "type": "apply_status"}])
+upgraded_description = "Requires 2 Oath Charges. Deal 35 damage and apply 4 Vulnerable."
+upgrade_damage_bonus = 7
+upgrade_custom_effect_bonuses = Array[int]([1])

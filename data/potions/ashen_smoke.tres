@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PotionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/potion_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ashen_smoke"
+potion_name = "Ashen Smoke"
+description = "Apply 3 Weak and 3 Vulnerable to ALL enemies."
+rarity = 2
+target_type = 2
+usable_outside_combat = false
+effects = Array[Dictionary]([{"amount": 3, "status": 3, "target": "all_enemies", "type": "apply_status"}, {"amount": 3, "status": 2, "target": "all_enemies", "type": "apply_status"}])

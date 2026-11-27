@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"kindling_blow"
+card_name = "Kindling Blow"
+description = "Deal 6 damage. If enemy is Burning, gain 1 Energy."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+base_damage = 6
+custom_effects = Array[Dictionary]([{"condition": {"target_has_status": 6}, "then_effects": [{"amount": 1, "type": "gain_energy"}], "type": "conditional_bonus"}])
+upgraded_description = "Deal 9 damage. If enemy is Burning, gain 1 Energy."
+upgrade_damage_bonus = 3

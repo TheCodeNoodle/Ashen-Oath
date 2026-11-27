@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"cursed_reliquary"
+title = "Cursed Reliquary"
+description = "Razor thorns coil tightly around a gilded relic case."
+acts = Array[int]([1, 2, 3])
+choices = Array[Dictionary]([{"condition": {"min_hp": 9, "requires_unowned_relic": true}, "effects": [{"amount": 8, "type": "lose_hp"}, {"type": "gain_random_relic"}], "label": "Reach Through the Thorns (-8 HP, Random Relic)", "outcome_text": "Bleeding, you seize a forgotten relic."}, {"condition": {}, "effects": [], "label": "Leave the Case Untouched", "outcome_text": "You walk past without risking your blood."}])

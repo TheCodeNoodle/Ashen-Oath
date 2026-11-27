@@ -4,6 +4,8 @@ extends RefCounted
 
 const RELICS_DIR := "res://data/relics/"
 const OATHS_DIR := "res://data/oaths/"
+const POTIONS_DIR := "res://data/potions/"
+const EVENTS_DIR := "res://data/events/"
 
 const ELITE_REWARD_WEIGHTS: Dictionary = {
 	GameEnums.Rarity.COMMON: 30.0,
@@ -40,31 +42,50 @@ static func get_encounter_enemies(act: int, node_type: int, floor_num: int = 0) 
 				_append_enemy(result, "res://data/enemies/abyssal_executioner.tres")
 		return result
 
-	# Normal Combat encounters scaled by Act and floor.
+	# Normal Combat encounters scaled by Act and floor across all 12 non-elite normal enemies.
 	match act:
 		1:
-			if floor_num <= 0:
-				_append_enemy(result, "res://data/enemies/hollow_soldier.tres")
-			elif floor_num % 2 == 1:
-				_append_enemy(result, "res://data/enemies/hollow_soldier.tres")
-				_append_enemy(result, "res://data/enemies/grave_archer.tres")
-			else:
-				_append_enemy(result, "res://data/enemies/ashen_priest.tres")
-				_append_enemy(result, "res://data/enemies/grave_archer.tres")
+			# Early Act I floors (0-2) use single-enemy easy pool; later floors spawn pairs.
+			match floor_num:
+				0:
+					_append_enemy(result, "res://data/enemies/hollow_soldier.tres")
+				1:
+					_append_enemy(result, "res://data/enemies/ash_cultist.tres")
+				2:
+					_append_enemy(result, "res://data/enemies/mire_slime.tres")
+				_:
+					match posmod(floor_num, 3):
+						0:
+							_append_enemy(result, "res://data/enemies/hollow_soldier.tres")
+							_append_enemy(result, "res://data/enemies/grave_archer.tres")
+						1:
+							_append_enemy(result, "res://data/enemies/mire_slime.tres")
+							_append_enemy(result, "res://data/enemies/cinder_hound.tres")
+						_:
+							_append_enemy(result, "res://data/enemies/ash_cultist.tres")
+							_append_enemy(result, "res://data/enemies/grave_archer.tres")
 		2:
-			if floor_num % 2 == 0:
-				_append_enemy(result, "res://data/enemies/withered_stalker.tres")
-				_append_enemy(result, "res://data/enemies/hollow_soldier.tres")
-			else:
-				_append_enemy(result, "res://data/enemies/withered_stalker.tres")
-				_append_enemy(result, "res://data/enemies/ashen_priest.tres")
+			match posmod(floor_num, 3):
+				0:
+					_append_enemy(result, "res://data/enemies/withered_stalker.tres")
+					_append_enemy(result, "res://data/enemies/blight_weaver.tres")
+				1:
+					_append_enemy(result, "res://data/enemies/iron_zealot.tres")
+					_append_enemy(result, "res://data/enemies/ashen_priest.tres")
+				_:
+					_append_enemy(result, "res://data/enemies/withered_stalker.tres")
+					_append_enemy(result, "res://data/enemies/ashen_priest.tres")
 		_:
-			if floor_num % 2 == 0:
-				_append_enemy(result, "res://data/enemies/throne_sentinel.tres")
-				_append_enemy(result, "res://data/enemies/withered_stalker.tres")
-			else:
-				_append_enemy(result, "res://data/enemies/throne_sentinel.tres")
-				_append_enemy(result, "res://data/enemies/ashen_priest.tres")
+			match posmod(floor_num, 3):
+				0:
+					_append_enemy(result, "res://data/enemies/throne_sentinel.tres")
+					_append_enemy(result, "res://data/enemies/void_acolyte.tres")
+				1:
+					_append_enemy(result, "res://data/enemies/blood_herald.tres")
+					_append_enemy(result, "res://data/enemies/void_acolyte.tres")
+				_:
+					_append_enemy(result, "res://data/enemies/throne_sentinel.tres")
+					_append_enemy(result, "res://data/enemies/blood_herald.tres")
 	return result
 
 
@@ -176,6 +197,77 @@ static func get_relic_shop_price(relic: RelicData) -> int:
 			return 145
 		_:
 			return 115
+
+
+static func load_all_potions() -> Array[PotionData]:
+	var list: Array[PotionData] = []
+	var dir: DirAccess = DirAccess.open(POTIONS_DIR)
+	if dir == null:
+		return list
+	dir.list_dir_begin()
+	var file_name: String = dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir():
+			var clean := file_name.trim_suffix(".remap")
+			if clean.ends_with(".tres"):
+				var res := ResourceLoader.load(POTIONS_DIR.path_join(clean))
+				if res is PotionData:
+					list.append(res as PotionData)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	return list
+
+
+static func get_random_potion(exclude_ids: Array[StringName] = []) -> PotionData:
+	var candidates: Array[PotionData] = []
+	for potion in load_all_potions():
+		if exclude_ids.has(potion.id):
+			continue
+		candidates.append(potion)
+	if candidates.is_empty():
+		return null
+	return candidates[randi() % candidates.size()]
+
+
+static func get_potion_shop_price(potion: PotionData) -> int:
+	if potion == null:
+		return 45
+	match potion.rarity:
+		GameEnums.Rarity.RARE:
+			return 85
+		GameEnums.Rarity.UNCOMMON:
+			return 65
+		_:
+			return 45
+
+
+static func load_all_events() -> Array[EventData]:
+	var list: Array[EventData] = []
+	var dir: DirAccess = DirAccess.open(EVENTS_DIR)
+	if dir == null:
+		return list
+	dir.list_dir_begin()
+	var file_name: String = dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir():
+			var clean := file_name.trim_suffix(".remap")
+			if clean.ends_with(".tres"):
+				var res := ResourceLoader.load(EVENTS_DIR.path_join(clean))
+				if res is EventData:
+					list.append(res as EventData)
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	return list
+
+
+static func get_random_event_for_act(act: int) -> EventData:
+	var candidates: Array[EventData] = []
+	for ev in load_all_events():
+		if ev.is_valid_for_act(act):
+			candidates.append(ev)
+	if candidates.is_empty():
+		return null
+	return candidates[randi() % candidates.size()]
 
 
 static func _append_enemy(out: Array[EnemyData], path: String) -> void:

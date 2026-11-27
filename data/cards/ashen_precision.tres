@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ashen_precision"
+card_name = "Ashen Precision"
+description = "Your attacks deal 3 additional damage."
+card_type = 2
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"bonus": 3, "modifier": "attack_damage"}])
+upgraded_description = "Your attacks deal 3 additional damage."
+upgrade_cost = 0

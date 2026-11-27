@@ -14,6 +14,8 @@ signal player_statuses_changed(statuses: Dictionary)
 signal piles_updated(draw_count: int, hand: Array[CardData], discard_count: int, exhaust_count: int)
 signal card_played(card: CardData, target_enemy_index: int)
 signal enemy_updated(enemy_index: int, enemy_state: Dictionary)
+signal enemy_phase_changed(enemy_index: int, phase_number: int, phase_name: String)
+signal powers_changed(active_powers: Array[Dictionary])
 signal combat_ended(victory: bool)
 
 const DEFAULT_HAND_DRAW: int = 5
@@ -30,9 +32,10 @@ var draw_pile: Array[CardData] = []
 var hand: Array[CardData] = []
 var discard_pile: Array[CardData] = []
 var exhaust_pile: Array[CardData] = []
+var active_powers: Array[Dictionary] = []
 
 ## Runtime enemy dictionaries:
-## {"data": EnemyData, "current_hp": int, "max_hp": int, "block": int, "statuses": Dictionary, "current_intent": Dictionary}
+## {"data": EnemyData, "current_hp": int, "max_hp": int, "block": int, "statuses": Dictionary, "phase": int, "phase_name": String, "ai_state": StringName, "current_intent": Dictionary}
 var active_enemies: Array[Dictionary] = []
 
 
@@ -43,6 +46,7 @@ func start_combat(encounter_enemies: Array[EnemyData]) -> void:
 	current_energy = max_energy
 	player_block = 0
 	player_statuses.clear()
+	active_powers.clear()
 	GameState.reset_oath_charges()
 
 	_setup_piles_from_deck()
@@ -51,6 +55,7 @@ func start_combat(encounter_enemies: Array[EnemyData]) -> void:
 
 	player_block_changed.emit(player_block)
 	player_statuses_changed.emit(player_statuses.duplicate())
+	powers_changed.emit(active_powers)
 	combat_started.emit(active_enemies)
 
 	if _check_combat_outcome():
@@ -107,13 +112,37 @@ func play_card(hand_index: int, target_enemy_index: int = -1) -> bool:
 
 	if card.exhausts:
 		exhaust_pile.append(card)
+		_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
 	elif card.card_type != GameEnums.CardType.POWER:
 		discard_pile.append(card)
 
 	_resolve_card_effects(card, target_enemy_index)
-	_trigger_relics(GameEnums.RelicTrigger.ON_CARD_PLAYED, {"card": card})
+	_trigger_relics(GameEnums.RelicTrigger.ON_CARD_PLAYED, {"card": card, "target_enemy_index": target_enemy_index})
 
 	card_played.emit(card, target_enemy_index)
+	_emit_piles_updated()
+	_check_combat_outcome()
+	return true
+
+
+func use_potion(potion_index: int, target_enemy_index: int = -1) -> bool:
+	if state != GameEnums.CombatState.PLAYER_TURN:
+		return false
+	if potion_index < 0 or potion_index >= GameState.potions.size():
+		return false
+	var potion: PotionData = GameState.potions[potion_index]
+	if potion == null:
+		return false
+	if potion.target_type == GameEnums.TargetType.SINGLE_ENEMY:
+		if target_enemy_index < 0 or target_enemy_index >= active_enemies.size():
+			return false
+		if int(active_enemies[target_enemy_index]["current_hp"]) <= 0:
+			return false
+
+	GameState.remove_potion(potion_index)
+	var ctx: Dictionary = _build_effect_context({"potion": potion, "target_enemy_index": target_enemy_index})
+	EffectSystem.execute_effects(potion.get_effects(), ctx)
+	_trigger_relics(GameEnums.RelicTrigger.ON_POTION_USED, {"potion": potion})
 	_emit_piles_updated()
 	_check_combat_outcome()
 	return true
@@ -238,7 +267,7 @@ func _begin_player_turn() -> void:
 
 	turn_number += 1
 
-	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var sources: Array = EffectSystem.collect_active_sources(GameState, self)
 	var energy_bonus: int = EffectSystem.get_turn_energy_delta(sources, turn_number)
 	current_energy = maxi(0, max_energy + energy_bonus)
 	energy_changed.emit(current_energy, max_energy)
@@ -303,6 +332,8 @@ func _setup_enemies(encounter_enemies: Array[EnemyData]) -> void:
 			"max_hp": enemy_data.max_hp,
 			"block": 0,
 			"statuses": {},
+			"phase": 1,
+			"phase_name": "",
 			"ai_state": enemy_data.get_initial_ai_state(),
 			"current_intent": {},
 		})
@@ -326,6 +357,7 @@ func _discard_end_of_turn_hand() -> void:
 	for card in hand:
 		if card.ethereal:
 			exhaust_pile.append(card)
+			_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
 		elif card.retain:
 			retained.append(card)
 		else:
@@ -369,8 +401,27 @@ func _resolve_card_effects(card: CardData, target_enemy_index: int) -> void:
 		_apply_card_damage(card, target_enemy_index)
 
 	if not card.custom_effects.is_empty():
-		var ctx: Dictionary = _build_effect_context({"card": card, "target_enemy_index": target_enemy_index})
-		EffectSystem.execute_effects(card.custom_effects, ctx)
+		if card.card_type == GameEnums.CardType.POWER:
+			var immediate_effects: Array = []
+			var persistent_effects: Array = []
+			for eff in card.custom_effects:
+				if eff is Dictionary and (eff.has("trigger") or eff.has("modifier")):
+					persistent_effects.append(eff)
+				else:
+					immediate_effects.append(eff)
+			if not immediate_effects.is_empty():
+				var ctx_imm: Dictionary = _build_effect_context({"card": card, "target_enemy_index": target_enemy_index})
+				EffectSystem.execute_effects(immediate_effects, ctx_imm)
+			if not persistent_effects.is_empty():
+				active_powers.append({
+					"id": card.id,
+					"name": card.card_name,
+					"effects": persistent_effects,
+				})
+				powers_changed.emit(active_powers)
+		else:
+			var ctx: Dictionary = _build_effect_context({"card": card, "target_enemy_index": target_enemy_index})
+			EffectSystem.execute_effects(card.custom_effects, ctx)
 
 	if card.draw_count > 0:
 		draw_cards(card.draw_count)
@@ -378,7 +429,7 @@ func _resolve_card_effects(card: CardData, target_enemy_index: int) -> void:
 
 func _apply_card_damage(card: CardData, target_enemy_index: int) -> void:
 	var hits: int = maxi(1, card.hit_count)
-	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var sources: Array = EffectSystem.collect_active_sources(GameState, self)
 	var damage_bonus: int = EffectSystem.get_attack_damage_bonus(sources, {"card": card, "turn_number": turn_number})
 	match card.target_type:
 		GameEnums.TargetType.SINGLE_ENEMY:
@@ -404,7 +455,7 @@ func grant_player_block(base_amount: int, from_card: bool = true, card: CardData
 	if base_amount <= 0:
 		return
 	if from_card:
-		var sources: Array = EffectSystem.collect_active_sources(GameState)
+		var sources: Array = EffectSystem.collect_active_sources(GameState, self)
 		if not EffectSystem.is_card_block_allowed(sources, {"turn_number": turn_number, "card": card}):
 			return
 		var gained: int = _calculate_block(base_amount, player_statuses)
@@ -422,7 +473,7 @@ func modify_energy(delta: int) -> void:
 func apply_direct_damage(base_amount: int, target: String, target_enemy_index: int) -> void:
 	if base_amount <= 0:
 		return
-	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var sources: Array = EffectSystem.collect_active_sources(GameState, self)
 	var bonus: int = EffectSystem.get_attack_damage_bonus(sources, {"turn_number": turn_number})
 	if target == "all_enemies":
 		for i in active_enemies.size():
@@ -433,6 +484,78 @@ func apply_direct_damage(base_amount: int, target: String, target_enemy_index: i
 		if int(active_enemies[target_enemy_index]["current_hp"]) > 0:
 			var dmg: int = _compute_attack_damage(base_amount, player_statuses, active_enemies[target_enemy_index]["statuses"], bonus)
 			_damage_enemy(target_enemy_index, dmg)
+
+
+func detonate_status_damage(status_type: int, multiplier: float, target: String, target_enemy_index: int) -> void:
+	if target == "all_enemies":
+		for i in active_enemies.size():
+			if int(active_enemies[i]["current_hp"]) > 0:
+				var stacks: int = int(active_enemies[i]["statuses"].get(status_type, 0))
+				var dmg: int = int(floor(float(stacks) * multiplier))
+				if dmg > 0:
+					_damage_enemy(i, dmg)
+	elif target_enemy_index >= 0 and target_enemy_index < active_enemies.size():
+		if int(active_enemies[target_enemy_index]["current_hp"]) > 0:
+			var stacks: int = int(active_enemies[target_enemy_index]["statuses"].get(status_type, 0))
+			var dmg: int = int(floor(float(stacks) * multiplier))
+			if dmg > 0:
+				_damage_enemy(target_enemy_index, dmg)
+
+
+func exhaust_hand_for_block(block_per_card: int) -> void:
+	var count: int = hand.size()
+	if count == 0:
+		return
+	for card in hand:
+		exhaust_pile.append(card)
+		_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
+	hand.clear()
+	if block_per_card > 0:
+		grant_player_block(block_per_card * count, true)
+	_emit_piles_updated()
+
+
+func exhaust_random_cards_from_hand(count: int) -> void:
+	for _i in count:
+		if hand.is_empty():
+			break
+		var idx: int = randi() % hand.size()
+		var card: CardData = hand[idx]
+		hand.remove_at(idx)
+		exhaust_pile.append(card)
+		_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
+	_emit_piles_updated()
+
+
+func discard_hand_and_redraw(bonus_draw: int = 0) -> void:
+	var count: int = hand.size()
+	discard_pile.append_array(hand)
+	hand.clear()
+	draw_cards(count + bonus_draw)
+
+
+func add_temp_cards_to_hand(card_id: StringName, count: int, upgraded: bool = false) -> void:
+	var base: CardData = SaveManager.get_card_by_id(card_id)
+	if base == null:
+		return
+	for _i in count:
+		if hand.size() >= MAX_HAND_SIZE:
+			break
+		var copy: CardData = base.create_upgraded_copy() if upgraded else (base.duplicate(true) as CardData)
+		hand.append(copy)
+	_emit_piles_updated()
+
+
+func upgrade_random_cards_in_hand(count: int) -> void:
+	var upgradable_indices: Array[int] = []
+	for i in hand.size():
+		if hand[i].can_upgrade():
+			upgradable_indices.append(i)
+	upgradable_indices.shuffle()
+	for i in mini(count, upgradable_indices.size()):
+		var idx: int = upgradable_indices[i]
+		hand[idx] = hand[idx].create_upgraded_copy()
+	_emit_piles_updated()
 
 
 func apply_status(status_type: int, amount: int, target: String, target_enemy_index: int) -> void:
@@ -517,12 +640,62 @@ func _damage_enemy(enemy_index: int, incoming_damage: int) -> void:
 	if incoming_damage <= 0:
 		return
 	var enemy: Dictionary = active_enemies[enemy_index]
+	var was_alive: bool = int(enemy["current_hp"]) > 0
 	var cur_block: int = int(enemy["block"])
 	var blocked: int = mini(cur_block, incoming_damage)
 	enemy["block"] = cur_block - blocked
 	var remaining: int = incoming_damage - blocked
 	enemy["current_hp"] = maxi(0, int(enemy["current_hp"]) - remaining)
+
+	if was_alive and int(enemy["current_hp"]) == 0:
+		_trigger_relics(GameEnums.RelicTrigger.ON_ENEMY_DEFEATED, {"enemy_index": enemy_index})
+	elif int(enemy["current_hp"]) > 0:
+		_check_enemy_phase_transition(enemy_index)
+
 	enemy_updated.emit(enemy_index, enemy)
+
+
+func _check_enemy_phase_transition(enemy_index: int) -> void:
+	var enemy: Dictionary = active_enemies[enemy_index]
+	var enemy_data: EnemyData = enemy["data"] as EnemyData
+	if enemy_data == null:
+		return
+	var next_phase: Dictionary = enemy_data.get_triggered_phase(
+		int(enemy["current_hp"]),
+		int(enemy["max_hp"]),
+		int(enemy.get("phase", 1))
+	)
+	if next_phase.is_empty():
+		return
+
+	var phase_num: int = int(next_phase.get("phase_number", 2))
+	var phase_name: String = str(next_phase.get("phase_name", "Phase %d" % phase_num))
+	enemy["phase"] = phase_num
+	enemy["phase_name"] = phase_name
+
+	if bool(next_phase.get("cleanse_debuffs", false)):
+		for debuff in [
+			GameEnums.StatusType.VULNERABLE,
+			GameEnums.StatusType.WEAK,
+			GameEnums.StatusType.FRAIL,
+			GameEnums.StatusType.BURN,
+			GameEnums.StatusType.BLEED,
+			GameEnums.StatusType.POISON,
+		]:
+			(enemy["statuses"] as Dictionary).erase(debuff)
+
+	if next_phase.has("gain_block"):
+		enemy["block"] = int(enemy["block"]) + int(next_phase["gain_block"])
+	if next_phase.has("gain_strength"):
+		_add_status(enemy["statuses"], GameEnums.StatusType.STRENGTH, int(next_phase["gain_strength"]))
+
+	if next_phase.has("entry_state"):
+		var entry_state := StringName(str(next_phase["entry_state"]))
+		enemy["ai_state"] = entry_state
+		if enemy_data.uses_state_machine():
+			enemy["current_intent"] = enemy_data.get_state_intent(entry_state)
+
+	enemy_phase_changed.emit(enemy_index, phase_num, phase_name)
 
 
 func _damage_player(incoming_damage: int) -> void:
@@ -534,6 +707,7 @@ func _damage_player(incoming_damage: int) -> void:
 	var remaining: int = incoming_damage - blocked
 	if remaining > 0:
 		GameState.modify_hp(-remaining)
+		_trigger_relics(GameEnums.RelicTrigger.ON_DAMAGE_TAKEN, {"amount": remaining})
 
 
 func _calculate_attack_damage(base: int, attacker_statuses: Dictionary, defender_statuses: Dictionary) -> int:
@@ -629,6 +803,6 @@ func _build_effect_context(extra: Dictionary = {}) -> Dictionary:
 
 
 func _trigger_relics(trigger: GameEnums.RelicTrigger, context: Dictionary = {}) -> void:
-	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var sources: Array = EffectSystem.collect_active_sources(GameState, self)
 	var full_ctx: Dictionary = _build_effect_context(context)
 	EffectSystem.execute_trigger(sources, trigger, full_ctx)

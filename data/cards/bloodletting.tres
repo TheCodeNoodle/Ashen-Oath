@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"bloodletting"
+card_name = "Bloodletting"
+description = "Deal 5 damage, then deal damage equal to enemy's Bleed."
+card_type = 0
+rarity = 2
+target_type = 1
+cost = 1
+base_damage = 5
+custom_effects = Array[Dictionary]([{"multiplier": 1.0, "target": "enemy", "type": "rupture_bleed"}])
+upgraded_description = "Deal 8 damage, then deal damage equal to enemy's Bleed."
+upgrade_damage_bonus = 3

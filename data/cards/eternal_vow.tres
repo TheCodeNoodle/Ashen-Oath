@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"eternal_vow"
+card_name = "Eternal Vow"
+description = "Lose 4 HP. Gain 2 Strength and 2 Dexterity."
+card_type = 2
+rarity = 3
+target_type = 3
+cost = 1
+hp_loss = 4
+custom_effects = Array[Dictionary]([{"amount": 2, "status": 0, "target": "player", "type": "apply_status"}, {"amount": 2, "status": 1, "target": "player", "type": "apply_status"}])
+upgraded_description = "Lose 4 HP. Gain 3 Strength and 3 Dexterity."
+upgrade_custom_effect_bonuses = Array[int]([1, 1])

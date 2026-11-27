@@ -10,6 +10,7 @@ signal oath_charges_changed(current_charges: int, max_charges: int)
 signal deck_updated
 signal relic_added(relic: RelicData)
 signal oaths_updated
+signal potions_updated
 signal act_changed(new_act: int)
 
 const DEFAULT_MAX_HP: int = 70
@@ -18,6 +19,7 @@ const DEFAULT_MAX_OATH_CHARGES: int = 10
 const DEFAULT_STARTING_GOLD: int = 50
 const BASE_CARD_REMOVAL_COST: int = 75
 const MAX_OATHS: int = 3
+const MAX_POTIONS: int = 3
 const MAX_ACTS: int = 3
 
 const ACT_TITLES: Dictionary = {
@@ -45,6 +47,7 @@ var max_oath_charges: int = DEFAULT_MAX_OATH_CHARGES
 var master_deck: Array[CardData] = []
 var relics: Array[RelicData] = []
 var active_oaths: Array[OathData] = []
+var potions: Array[PotionData] = []
 ## Serialized branching map progression state for the current Act.
 var map_state: Dictionary = {}
 
@@ -71,6 +74,7 @@ func start_new_run(oath_id: StringName = &"none", custom_seed: int = 0) -> void:
 	master_deck.clear()
 	relics.clear()
 	active_oaths.clear()
+	potions.clear()
 	map_state.clear()
 
 	_populate_starter_loadout()
@@ -80,6 +84,7 @@ func start_new_run(oath_id: StringName = &"none", custom_seed: int = 0) -> void:
 	oath_charges_changed.emit(oath_charges, max_oath_charges)
 	act_changed.emit(current_act)
 	oaths_updated.emit()
+	potions_updated.emit()
 	deck_updated.emit()
 	run_started.emit()
 
@@ -271,6 +276,26 @@ func has_oath(oath_id: StringName) -> bool:
 	return false
 
 
+func can_add_potion() -> bool:
+	return potions.size() < MAX_POTIONS
+
+
+func add_potion(potion: PotionData) -> bool:
+	if potion == null or not can_add_potion():
+		return false
+	potions.append(potion)
+	potions_updated.emit()
+	return true
+
+
+func remove_potion(index: int) -> bool:
+	if index < 0 or index >= potions.size():
+		return false
+	potions.remove_at(index)
+	potions_updated.emit()
+	return true
+
+
 func advance_act() -> void:
 	if current_act < MAX_ACTS:
 		current_act += 1
@@ -300,6 +325,11 @@ func to_save_dict() -> Dictionary:
 		if oath != null and oath.id != &"":
 			oath_ids.append(String(oath.id))
 
+	var potion_ids: Array[String] = []
+	for potion in potions:
+		if potion != null and potion.id != &"":
+			potion_ids.append(String(potion.id))
+
 	return {
 		"in_run": in_run,
 		"run_victory": run_victory,
@@ -318,6 +348,7 @@ func to_save_dict() -> Dictionary:
 		"deck_entries": deck_entries,
 		"relic_ids": relic_ids,
 		"oath_ids": oath_ids,
+		"potion_ids": potion_ids,
 		"map_state": map_state.duplicate(true),
 	}
 
@@ -326,7 +357,8 @@ func from_save_dict(
 	data: Dictionary,
 	card_lookup: Callable,
 	relic_lookup: Callable,
-	oath_lookup: Callable = Callable()
+	oath_lookup: Callable = Callable(),
+	potion_lookup: Callable = Callable()
 ) -> bool:
 	if data.is_empty():
 		return false
@@ -379,6 +411,13 @@ func from_save_dict(
 			if oath != null and active_oaths.size() < MAX_OATHS:
 				active_oaths.append(oath)
 
+	potions.clear()
+	if potion_lookup.is_valid():
+		for raw_id in data.get("potion_ids", []):
+			var potion: PotionData = potion_lookup.call(StringName(str(raw_id)))
+			if potion != null and potions.size() < MAX_POTIONS:
+				potions.append(potion)
+
 	var saved_map: Variant = data.get("map_state", {})
 	map_state = saved_map.duplicate(true) if saved_map is Dictionary else {}
 
@@ -387,6 +426,7 @@ func from_save_dict(
 	oath_charges_changed.emit(oath_charges, max_oath_charges)
 	act_changed.emit(current_act)
 	oaths_updated.emit()
+	potions_updated.emit()
 	deck_updated.emit()
 	return true
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"hollow_confessional"
+title = "Hollow Confessional"
+description = "Whispers spill from an iron-grated booth."
+acts = Array[int]([2, 3])
+choices = Array[Dictionary]([{"condition": {}, "effects": [{"type": "remove_random_card"}], "label": "Confess a Burden (Remove 1 Random Card)", "outcome_text": "A card dissolves into ash."}, {"condition": {"requires_unowned_oath": true}, "effects": [{"type": "bind_random_oath"}], "label": "Accept Penance (Bind Random Oath)", "outcome_text": "A new Oath settles onto your shoulders."}])

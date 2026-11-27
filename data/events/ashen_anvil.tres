@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ashen_anvil"
+title = "Ashen Anvil"
+description = "An abandoned smithy still glows with cold white embers."
+acts = Array[int]([1, 2, 3])
+choices = Array[Dictionary]([{"condition": {"requires_upgradable_card": true}, "effects": [{"type": "upgrade_random_card"}], "label": "Temper a Random Card", "outcome_text": "Your weapon gleams with pale fire."}, {"condition": {}, "effects": [{"amount": 18, "type": "gain_gold"}], "label": "Salvage Scrap Iron (+18 Gold)", "outcome_text": "You pocket 18 Gold worth of iron."}])

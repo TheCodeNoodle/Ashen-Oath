@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"patient_blade"
+card_name = "Patient Blade"
+description = "Retain. Deal 8 damage."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+retain = true
+base_damage = 8
+upgraded_description = "Retain. Deal 11 damage."
+upgrade_damage_bonus = 3

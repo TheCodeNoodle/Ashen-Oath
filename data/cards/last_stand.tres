@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"last_stand"
+card_name = "Last Stand"
+description = "If you have 0 Block, gain 20 Block and 2 Strength."
+card_type = 1
+rarity = 3
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"condition": {"no_block": true}, "then_effects": [{"amount": 20, "type": "gain_card_block"}, {"amount": 2, "status": 0, "target": "player", "type": "apply_status"}], "type": "conditional_bonus"}])
+upgraded_description = "If you have 0 Block, gain 20 Block and 2 Strength."
+upgrade_cost = 0

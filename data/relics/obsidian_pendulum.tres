@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"obsidian_pendulum"
+relic_name = "Obsidian Pendulum"
+description = "Every 2nd turn, gain 1 Energy."
+rarity = 3
+trigger = 3
+effects = Array[Dictionary]([{"amount": 1, "condition": {"every_n_turns": 2}, "trigger": 3, "type": "gain_energy"}])

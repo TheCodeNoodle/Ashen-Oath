@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"blood_herald"
+enemy_name = "Blood Herald"
+max_hp = 72
+act = 3
+is_elite = false
+is_boss = false
+initial_state = &"crimson_mark"
+ai_states = {"crimson_mark": {"intent": {"amount": 4, "status": 7, "target": "player", "type": 5}, "next_state": "reap"}, "reap": {"intent": {"damage": 14, "type": 0}, "next_state": "transfuse"}, "transfuse": {"intent": {"heal": 10, "type": 7}, "next_state": "crimson_mark"}}

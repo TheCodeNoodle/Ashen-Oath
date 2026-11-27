@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ash_reliquary"
+card_name = "Ash Reliquary"
+description = "Whenever a card is Exhausted, gain 4 Block and 1 Oath Charge."
+card_type = 2
+rarity = 3
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"amount": 4, "trigger": 9, "type": "gain_block"}, {"amount": 1, "trigger": 9, "type": "gain_oath_charges"}])
+upgraded_description = "Whenever a card is Exhausted, gain 6 Block and 1 Oath Charge."
+upgrade_custom_effect_bonuses = Array[int]([2, 0])

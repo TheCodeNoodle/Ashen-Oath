@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"collectors_ledger"
+relic_name = "Collector's Ledger"
+description = "Gain 12 Gold after every combat. Card removal costs 25% less."
+rarity = 2
+trigger = 8
+effects = Array[Dictionary]([{"amount": 12, "trigger": 8, "type": "gain_gold"}, {"modifier": "card_removal_cost_multiplier", "multiplier": 0.75}])

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"unyielding_stance"
+card_name = "Unyielding Stance"
+description = "Retain. Gain 14 Block."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 2
+retain = true
+base_block = 14
+upgraded_description = "Retain. Gain 18 Block."
+upgrade_block_bonus = 4

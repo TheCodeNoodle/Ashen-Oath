@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"blood_goblet"
+relic_name = "Blood Goblet"
+description = "Whenever an enemy is defeated, heal 3 HP."
+rarity = 2
+trigger = 7
+effects = Array[Dictionary]([{"amount": 3, "trigger": 7, "type": "heal"}])

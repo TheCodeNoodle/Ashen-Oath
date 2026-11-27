@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"vow_shatter"
+card_name = "Vow Shatter"
+description = "Spend ALL Oath Charges. Deal 7 damage per Charge spent."
+card_type = 0
+rarity = 2
+target_type = 1
+cost = 1
+custom_effects = Array[Dictionary]([{"per_charge": 7, "target": "enemy", "type": "spend_all_oath_charges_damage"}])
+upgraded_description = "Spend ALL Oath Charges. Deal 9 damage per Charge spent."
+upgrade_custom_effect_bonuses = Array[int]([2])

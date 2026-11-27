@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"iron_zealot"
+enemy_name = "Iron Zealot"
+max_hp = 58
+act = 2
+is_elite = false
+is_boss = false
+initial_state = &"bulwark"
+ai_states = {"bulwark": {"intent": {"block": 10, "type": 2}, "next_state": "fervor"}, "fervor": {"intent": {"amount": 2, "label": "Zealous Fervor (+2 Strength)", "status": 0, "type": 4}, "next_state": "smite"}, "smite": {"intent": {"damage": 13, "type": 0}, "next_state": "bulwark"}}

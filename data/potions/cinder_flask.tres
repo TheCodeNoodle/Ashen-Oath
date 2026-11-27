@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PotionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/potion_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"cinder_flask"
+potion_name = "Cinder Flask"
+description = "Deal 12 damage and apply 5 Burn to an enemy."
+rarity = 1
+target_type = 1
+usable_outside_combat = false
+effects = Array[Dictionary]([{"amount": 12, "target": "enemy", "type": "damage"}, {"amount": 5, "status": 6, "target": "enemy", "type": "apply_status"}])

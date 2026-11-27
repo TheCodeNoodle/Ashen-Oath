@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"crimson_basin"
+title = "Crimson Basin"
+description = "Dark, warm water fills a carved stone font."
+acts = Array[int]([1, 2, 3])
+choices = Array[Dictionary]([{"condition": {}, "effects": [{"amount": 16, "type": "heal"}], "label": "Drink Deeply (Heal 16 HP)", "outcome_text": "Warmth returns to your limbs."}, {"condition": {}, "effects": [{"amount": 25, "type": "gain_gold"}], "label": "Gather Sunken Coins (+25 Gold)", "outcome_text": "You fish 25 Gold from the basin."}])

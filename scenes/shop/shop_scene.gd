@@ -5,6 +5,7 @@ extends Control
 @onready var gold_label: Label = %GoldLabel
 @onready var cards_hbox: HBoxContainer = %CardsHBox
 @onready var relics_hbox: HBoxContainer = %RelicsHBox
+@onready var potions_hbox: HBoxContainer = %PotionsHBox
 @onready var remove_button: Button = %RemoveButton
 @onready var remove_scroll: ScrollContainer = %RemoveScroll
 @onready var remove_list_vbox: VBoxContainer = %RemoveListVBox
@@ -13,6 +14,7 @@ extends Control
 
 var _card_stock: Array[Dictionary] = []
 var _relic_stock: Array[Dictionary] = []
+var _potion_stock: Array[Dictionary] = []
 var _removal_used: bool = false
 
 
@@ -49,6 +51,18 @@ func _generate_inventory() -> void:
 			_relic_stock.append({
 				"relic": relic,
 				"price": RunContentHelper.get_relic_shop_price(relic),
+				"sold": false,
+			})
+
+	_potion_stock.clear()
+	var picked_potions: Array[StringName] = []
+	for _i in 2:
+		var potion: PotionData = RunContentHelper.get_random_potion(picked_potions)
+		if potion != null:
+			picked_potions.append(potion.id)
+			_potion_stock.append({
+				"potion": potion,
+				"price": RunContentHelper.get_potion_shop_price(potion),
 				"sold": false,
 			})
 
@@ -94,6 +108,25 @@ func _refresh_shop_ui() -> void:
 		btn.pressed.connect(_buy_relic.bind(i))
 		relics_hbox.add_child(btn)
 
+	for child in potions_hbox.get_children():
+		child.queue_free()
+	for i in _potion_stock.size():
+		var item: Dictionary = _potion_stock[i]
+		var potion: PotionData = item["potion"] as PotionData
+		var price: int = int(item["price"])
+		var sold: bool = bool(item["sold"])
+
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(220, 96)
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.text = (
+			"SOLD" if sold
+			else "%s\n%s\nPrice: %dg" % [potion.potion_name, potion.description, price]
+		)
+		btn.disabled = sold or GameState.gold < price or not GameState.can_add_potion()
+		btn.pressed.connect(_buy_potion.bind(i))
+		potions_hbox.add_child(btn)
+
 	var removal_cost: int = GameState.get_card_removal_cost()
 	if _removal_used:
 		remove_button.text = "Card Removal (Used)"
@@ -126,6 +159,19 @@ func _buy_relic(index: int) -> void:
 	GameState.add_relic(relic)
 	item["sold"] = true
 	feedback_label.text = "Purchased %s for %dg." % [relic.relic_name, price]
+	_refresh_shop_ui()
+
+
+func _buy_potion(index: int) -> void:
+	var item: Dictionary = _potion_stock[index]
+	var price: int = int(item["price"])
+	if bool(item["sold"]) or GameState.gold < price or not GameState.can_add_potion():
+		return
+	var potion: PotionData = item["potion"] as PotionData
+	GameState.modify_gold(-price)
+	GameState.add_potion(potion)
+	item["sold"] = true
+	feedback_label.text = "Purchased %s for %dg." % [potion.potion_name, price]
 	_refresh_shop_ui()
 
 

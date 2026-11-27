@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"iron_resolve"
+card_name = "Iron Resolve"
+description = "At the end of your turn, gain 5 Block."
+card_type = 2
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"amount": 5, "trigger": 4, "type": "gain_block"}])
+upgraded_description = "At the end of your turn, gain 7 Block."
+upgrade_custom_effect_bonuses = Array[int]([2])

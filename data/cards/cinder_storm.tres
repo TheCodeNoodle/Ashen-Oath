@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"cinder_storm"
+card_name = "Cinder Storm"
+description = "Deal 5 damage + 2 per card in Exhaust pile to ALL enemies."
+card_type = 0
+rarity = 2
+target_type = 2
+cost = 2
+base_damage = 5
+custom_effects = Array[Dictionary]([{"per_card": 2, "target": "all_enemies", "type": "damage_per_exhausted"}])
+upgraded_description = "Deal 8 damage + 2 per card in Exhaust pile to ALL enemies."
+upgrade_damage_bonus = 3

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"burn_the_bridges"
+card_name = "Burn the Bridges"
+description = "Exhaust all other cards in hand. Gain 5 Block per card."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"block_per_card": 5, "type": "exhaust_other_hand_cards_for_block"}])
+upgraded_description = "Exhaust all other cards in hand. Gain 7 Block per card."
+upgrade_custom_effect_bonuses = Array[int]([2])

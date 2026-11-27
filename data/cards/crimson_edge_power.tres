@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"crimson_edge_power"
+card_name = "Crimson Edge"
+description = "Whenever you play an Attack, apply 1 Bleed to target."
+card_type = 2
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"amount": 1, "condition": {"card_type": 0}, "status": 7, "target": "enemy", "trigger": 5, "type": "apply_status"}])
+upgraded_description = "Whenever you play an Attack, apply 1 Bleed to target."
+upgrade_cost = 0

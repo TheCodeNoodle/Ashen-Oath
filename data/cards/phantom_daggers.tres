@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"phantom_daggers"
+card_name = "Phantom Daggers"
+description = "Add 2 Ember Jabs to your hand. Exhaust."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 1
+exhausts = true
+custom_effects = Array[Dictionary]([{"card_id": "ember_jab", "count": 2, "type": "add_temp_card_to_hand", "upgraded": false}])
+upgraded_description = "Add 2 Ember Jabs to your hand. Exhaust."
+upgrade_cost = 0

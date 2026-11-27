@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"void_acolyte"
+enemy_name = "Void Acolyte"
+max_hp = 64
+act = 3
+is_elite = false
+is_boss = false
+initial_state = &"hex"
+ai_states = {"ash_curse": {"intent": {"amount": 4, "status": 6, "target": "player", "type": 5}, "next_state": "hex"}, "hex": {"intent": {"amount": 2, "status": 2, "target": "player", "type": 5}, "next_state": "void_bolts"}, "void_bolts": {"intent": {"damage": 6, "hits": 2, "type": 1}, "next_state": "ash_curse"}}

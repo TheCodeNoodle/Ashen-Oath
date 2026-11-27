@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ash_shroud"
+card_name = "Ash Shroud"
+description = "Ethereal. Gain 8 Block."
+card_type = 1
+rarity = 1
+target_type = 3
+cost = 1
+ethereal = true
+base_block = 8
+upgraded_description = "Ethereal. Gain 11 Block."
+upgrade_block_bonus = 3

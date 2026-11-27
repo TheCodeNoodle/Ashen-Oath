@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"blood_reaper"
+card_name = "Blood Reaper"
+description = "Deal 12 damage to ALL enemies. Heal 3 HP. Gain 1 Oath Charge. Exhaust."
+card_type = 0
+rarity = 3
+target_type = 2
+cost = 2
+exhausts = true
+oath_charge_gain = 1
+base_damage = 12
+base_heal = 3
+upgraded_description = "Deal 16 damage to ALL enemies. Heal 4 HP. Gain 1 Oath Charge. Exhaust."
+upgrade_damage_bonus = 4
+upgrade_heal_bonus = 1

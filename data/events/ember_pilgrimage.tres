@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/event_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ember_pilgrimage"
+title = "Ember Pilgrimage"
+description = "Pilgrims kneel before a brazier of undying ash."
+acts = Array[int]([1, 2, 3])
+choices = Array[Dictionary]([{"condition": {"min_hp": 6}, "effects": [{"amount": 5, "type": "gain_max_hp"}, {"amount": 5, "type": "lose_hp"}], "label": "Walk the Coals (+5 Max HP, -5 HP)", "outcome_text": "Pain hardens your resolve (+5 Max HP)."}, {"condition": {}, "effects": [{"percent": 0.25, "type": "heal_percent_max_hp"}], "label": "Share the Fire (Heal 25% Max HP)", "outcome_text": "You rest beside the pilgrims."}])

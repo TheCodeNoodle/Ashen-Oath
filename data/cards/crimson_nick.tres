@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"crimson_nick"
+card_name = "Crimson Nick"
+description = "Deal 2 damage. Apply 3 Bleed."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 0
+base_damage = 2
+custom_effects = Array[Dictionary]([{"amount": 3, "status": 7, "target": "enemy", "type": "apply_status"}])
+upgraded_description = "Deal 3 damage. Apply 4 Bleed."
+upgrade_damage_bonus = 1
+upgrade_custom_effect_bonuses = Array[int]([1])

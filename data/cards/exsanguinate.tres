@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"exsanguinate"
+card_name = "Exsanguinate"
+description = "Deal 10 damage and apply 5 Bleed to ALL enemies, then trigger Bleed. Exhaust."
+card_type = 0
+rarity = 3
+target_type = 2
+cost = 2
+exhausts = true
+base_damage = 10
+custom_effects = Array[Dictionary]([{"amount": 5, "status": 7, "target": "all_enemies", "type": "apply_status"}, {"multiplier": 1.0, "target": "all_enemies", "type": "rupture_bleed"}])
+upgraded_description = "Deal 14 damage and apply 7 Bleed to ALL enemies, then trigger Bleed. Exhaust."
+upgrade_damage_bonus = 4
+upgrade_custom_effect_bonuses = Array[int]([2])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"blood_pact"
+card_name = "Blood Pact"
+description = "Lose 3 HP. Draw 2 cards. Gain 1 Oath Charge."
+card_type = 1
+rarity = 1
+target_type = 3
+cost = 0
+oath_charge_gain = 1
+hp_loss = 3
+draw_count = 2
+upgraded_description = "Lose 2 HP. Draw 2 cards. Gain 1 Oath Charge."
+upgrade_hp_loss_delta = -1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ash_cyclone"
+card_name = "Ash Cyclone"
+description = "Discard your hand and draw that many cards + 1."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 1
+custom_effects = Array[Dictionary]([{"bonus_draw": 1, "type": "discard_hand_and_draw"}])
+upgraded_description = "Discard your hand and draw that many cards + 1."
+upgrade_cost = 0

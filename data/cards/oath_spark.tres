@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"oath_spark"
+card_name = "Oath Spark"
+description = "Gain 4 Block. Gain 1 Oath Charge. Draw 1 card."
+card_type = 1
+rarity = 1
+target_type = 3
+cost = 1
+oath_charge_gain = 1
+base_block = 4
+draw_count = 1
+upgraded_description = "Gain 6 Block. Gain 1 Oath Charge. Draw 1 card."
+upgrade_block_bonus = 2

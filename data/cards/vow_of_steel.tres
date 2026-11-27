@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"vow_of_steel"
+card_name = "Vow of Steel"
+description = "Gain 6 Block. If you have 2+ Oath Charges, gain 4 more Block."
+card_type = 1
+rarity = 1
+target_type = 3
+cost = 1
+base_block = 6
+custom_effects = Array[Dictionary]([{"condition": {"oath_charges_gte": 2}, "then_effects": [{"amount": 4, "type": "gain_card_block"}], "type": "conditional_bonus"}])
+upgraded_description = "Gain 9 Block. If you have 2+ Oath Charges, gain 4 more Block."
+upgrade_block_bonus = 3

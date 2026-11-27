@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PotionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/potion_data.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"stone_skin_oil"
+potion_name = "Stone Skin Oil"
+description = "Gain 2 Dexterity and 8 Block."
+rarity = 3
+target_type = 3
+usable_outside_combat = false
+effects = Array[Dictionary]([{"amount": 2, "status": 1, "target": "player", "type": "apply_status"}, {"amount": 8, "type": "gain_block"}])
