@@ -13,3 +13,5 @@ target_type = 1
 cost = 1
 oath_charge_gain = 1
 base_damage = 8
+upgraded_description = "Deal 11 damage. Gain 1 Oath Charge."
+upgrade_damage_bonus = 3

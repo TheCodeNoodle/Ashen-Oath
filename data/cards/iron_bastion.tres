@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"iron_bastion"
+card_name = "Iron Bastion"
+description = "Gain 7 Block. Retain."
+card_type = 1
+rarity = 1
+target_type = 3
+cost = 1
+retain = true
+base_block = 7
+upgraded_description = "Gain 10 Block. Retain."
+upgrade_block_bonus = 3

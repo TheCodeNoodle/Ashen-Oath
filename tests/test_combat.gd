@@ -91,6 +91,11 @@ func _run_all_tests() -> void:
 	_test_card_keywords_retain_exhaust_ethereal()
 	_test_enemy_state_machines_and_intent_sync()
 	_test_broken_crown_relic()
+	_test_card_rewards_and_rarity_weighting()
+	_test_deck_upgrades_duplication_removal_and_save()
+	_test_oath_capacity_and_four_initial_oaths()
+	_test_oath_charges_persist_in_combat_and_reset_after()
+	_test_modular_effect_system_extensibility()
 
 
 func _test_initial_values_and_starter_deck() -> void:
@@ -582,8 +587,216 @@ func _test_broken_crown_relic() -> void:
 	_cm.start_combat([enemy])
 	_assert_eq(_game_state.oath_charges, 1, "Broken Crown grants +1 Oath Charge at start of combat 1")
 
+	# Gain extra charge during combat, then start combat 2 -> resets first, then Broken Crown grants +1 again.
+	_game_state.modify_oath_charges(2)
+	_assert_eq(_game_state.oath_charges, 3, "Oath Charges accumulate within combat")
 	_cm.start_combat([enemy])
-	_assert_eq(_game_state.oath_charges, 2, "Broken Crown grants +1 Oath Charge at start of combat 2")
+	_assert_eq(_game_state.oath_charges, 1, "Oath Charges reset between combats and Broken Crown grants +1 on combat 2 start")
+
+
+func _test_card_rewards_and_rarity_weighting() -> void:
+	print("Running: _test_card_rewards_and_rarity_weighting")
+	seed(4242)
+	var pool: Array[CardData] = CardRewardGenerator.load_reward_pool()
+	_assert(pool.size() >= 9, "Reward pool contains Common/Uncommon/Rare cards")
+	for c in pool:
+		_assert(c.rarity != GameEnums.Rarity.STARTER, "Starter cards excluded from reward pool")
+
+	var choices: Array[CardData] = CardRewardGenerator.generate_card_choices(3)
+	_assert_eq(choices.size(), 3, "Generates 3 card reward choices")
+	var unique_ids := {}
+	for ch in choices:
+		unique_ids[ch.id] = true
+	_assert_eq(unique_ids.size(), 3, "3 card reward choices are distinct")
+
+	# Verify rarity weighting over 300 single-card rolls: Common > Uncommon > Rare.
+	var rarity_counts := {
+		GameEnums.Rarity.COMMON: 0,
+		GameEnums.Rarity.UNCOMMON: 0,
+		GameEnums.Rarity.RARE: 0,
+	}
+	for _i in 300:
+		var pick: Array[CardData] = CardRewardGenerator.generate_card_choices(1, pool)
+		rarity_counts[pick[0].rarity] += 1
+	_assert(rarity_counts[GameEnums.Rarity.COMMON] > rarity_counts[GameEnums.Rarity.UNCOMMON], "Common rewards appear more often than Uncommon")
+	_assert(rarity_counts[GameEnums.Rarity.UNCOMMON] > rarity_counts[GameEnums.Rarity.RARE], "Uncommon rewards appear more often than Rare")
+
+
+func _test_deck_upgrades_duplication_removal_and_save() -> void:
+	print("Running: _test_deck_upgrades_duplication_removal_and_save")
+	_game_state.start_new_run(&"default_oath", 300)
+	_assert_eq(_game_state.master_deck.size(), 10, "Starter deck starts at 10 cards")
+
+	# 1. Upgrade card at index 0 (Strike -> Strike+, 6 -> 9 damage) without mutating index 1!
+	_assert(_game_state.upgrade_card_in_deck(0), "Upgraded Strike at index 0")
+	_assert(_game_state.master_deck[0].upgraded, "Card 0 is marked upgraded")
+	_assert_eq(_game_state.master_deck[0].card_name, "Strike+", "Card 0 renamed to Strike+")
+	_assert_eq(_game_state.master_deck[0].base_damage, 9, "Strike+ deals 9 damage")
+	_assert(not _game_state.master_deck[1].upgraded, "Other Strike copies remain un-upgraded")
+	_assert(not _game_state.upgrade_card_in_deck(0), "Already upgraded card cannot be upgraded twice")
+
+	# 2. Card acquisition & duplication
+	var cinder: CardData = load("res://data/cards/cinder_strike.tres")
+	_game_state.add_card_to_deck(cinder)
+	_assert_eq(_game_state.master_deck.size(), 11, "Card acquisition added Cinder Strike")
+	_assert(_game_state.duplicate_card_in_deck(0), "Duplicated Strike+ at index 0")
+	_assert_eq(_game_state.master_deck.size(), 12, "Duplication increased deck size to 12")
+	_assert(_game_state.master_deck[11].upgraded, "Duplicated copy preserved upgraded state")
+	_assert_eq(_game_state.master_deck[11].base_damage, 9, "Duplicated Strike+ retains 9 damage")
+
+	# 3. Card removal with Gold (75g base cost)
+	_assert_eq(_game_state.get_card_removal_cost(), 75, "Base card removal cost is 75 gold")
+	_assert(_game_state.purchase_card_removal(11), "Purchased card removal with 100 gold")
+	_assert_eq(_game_state.gold, 25, "Gold reduced by 75 (100 -> 25)")
+	_assert_eq(_game_state.master_deck.size(), 11, "Deck reduced to 11 after removal")
+	_assert(not _game_state.purchase_card_removal(0), "Cannot remove card with only 25 gold")
+	_assert_eq(_game_state.master_deck.size(), 11, "Deck unchanged on failed removal")
+
+	# 4. Save & Load persistence of upgraded deck and Oaths
+	var bloodbound: OathData = load("res://data/oaths/bloodbound.tres")
+	_game_state.add_oath(bloodbound)
+	var save_mgr: Node = get_node("/root/SaveManager")
+	_assert_eq(save_mgr.save_run(), OK, "Save run succeeds")
+	_game_state.start_new_run(&"none", 999)
+	_assert_eq(save_mgr.load_run(), OK, "Load run succeeds")
+	_assert_eq(_game_state.master_deck.size(), 11, "Loaded deck has 11 cards")
+	_assert(_game_state.master_deck[0].upgraded, "Loaded Strike+ remains upgraded")
+	_assert_eq(_game_state.master_deck[0].base_damage, 9, "Loaded Strike+ retains 9 damage")
+	_assert(_game_state.has_oath(&"bloodbound"), "Loaded run restores Bloodbound Oath")
+	save_mgr.delete_saved_run()
+
+
+func _test_oath_capacity_and_four_initial_oaths() -> void:
+	print("Running: _test_oath_capacity_and_four_initial_oaths")
+	var bloodbound: OathData = load("res://data/oaths/bloodbound.tres")
+	var silent: OathData = load("res://data/oaths/the_silent.tres")
+	var unbroken: OathData = load("res://data/oaths/the_unbroken.tres")
+	var collector: OathData = load("res://data/oaths/the_collector.tres")
+
+	# 1. Max 3 Oaths cap & duplicate prevention
+	_game_state.start_new_run(&"default_oath", 401)
+	_assert(_game_state.add_oath(bloodbound), "Bind Oath 1 (Bloodbound)")
+	_assert(not _game_state.add_oath(bloodbound), "Cannot bind duplicate Oath")
+	_assert(_game_state.add_oath(silent), "Bind Oath 2 (The Silent)")
+	_assert(_game_state.add_oath(unbroken), "Bind Oath 3 (The Unbroken)")
+	_assert_eq(_game_state.active_oaths.size(), 3, "Holds 3 Oaths")
+	_assert(not _game_state.add_oath(collector), "Cannot exceed 3 Oaths per run")
+	_assert_eq(_game_state.active_oaths.size(), 3, "Remains capped at 3 Oaths")
+
+	# 2. Bloodbound: +3 attack damage, 50% less healing
+	_game_state.start_new_run(&"default_oath", 402)
+	_game_state.add_oath(bloodbound)
+	_game_state.master_deck.clear()
+	var strike: CardData = load("res://data/cards/strike.tres")
+	var ward: CardData = load("res://data/cards/crimson_ward.tres")
+	_game_state.master_deck.append_array([strike, ward])
+	_game_state.modify_hp(-20) # HP = 50
+	var dummy := _make_enemy("dummy", 40, [{"type": GameEnums.EnemyIntentType.DEFEND, "block": 0}])
+	_cm.start_combat([dummy])
+	_assert(_cm.play_card(_find_hand_index("strike"), 0), "Play Strike with Bloodbound")
+	_assert_eq(_cm.active_enemies[0]["current_hp"], 31, "Bloodbound adds +3 damage to Strike (6+3 = 9, 40 -> 31)")
+	_assert(_cm.play_card(_find_hand_index("crimson_ward"), -1), "Play Crimson Ward (heal 4)")
+	_assert_eq(_game_state.current_hp, 52, "Bloodbound reduces healing by 50% (4 -> 2, 50 -> 52)")
+
+	# 3. The Silent: every 3rd turn +1 energy, -1 draw
+	_game_state.start_new_run(&"default_oath", 403)
+	_game_state.add_oath(silent)
+	_game_state.master_deck.clear()
+	for i in 8:
+		_game_state.master_deck.append(_make_card("s%d" % i, 1, GameEnums.TargetType.SELF, 0, 1))
+	_cm.start_combat([dummy])
+	_assert_eq(_cm.current_energy, 3, "The Silent Turn 1: 3 energy")
+	_assert_eq(_cm.hand.size(), 5, "The Silent Turn 1: 5 cards drawn")
+	_cm.end_player_turn()
+	_assert_eq(_cm.current_energy, 3, "The Silent Turn 2: 3 energy")
+	_assert_eq(_cm.hand.size(), 5, "The Silent Turn 2: 5 cards drawn")
+	_cm.end_player_turn()
+	_assert_eq(_cm.turn_number, 3, "Reached Turn 3")
+	_assert_eq(_cm.current_energy, 4, "The Silent Turn 3: +1 energy (4)")
+	_assert_eq(_cm.hand.size(), 4, "The Silent Turn 3: -1 draw (4 cards)")
+	_cm.end_player_turn()
+	_assert_eq(_cm.current_energy, 3, "The Silent Turn 4: back to 3 energy")
+	_assert_eq(_cm.hand.size(), 5, "The Silent Turn 4: back to 5 cards")
+
+	# 4. The Unbroken: start combat with 12 block; cannot gain block from cards on Turn 1
+	_game_state.start_new_run(&"default_oath", 404)
+	_game_state.add_oath(unbroken)
+	_game_state.master_deck.clear()
+	var defend: CardData = load("res://data/cards/defend.tres")
+	_game_state.master_deck.append_array([defend, defend, defend, defend, defend])
+	_cm.start_combat([dummy])
+	_assert_eq(_cm.player_block, 12, "The Unbroken starts combat with 12 block")
+	_assert(_cm.play_card(0, -1), "Play Defend on Turn 1")
+	_assert_eq(_cm.player_block, 12, "Turn 1 Defend grants 0 block under The Unbroken")
+	_cm.end_player_turn()
+	_assert_eq(_cm.player_block, 0, "Turn 2 resets starting block to 0")
+	_assert(_cm.play_card(0, -1), "Play Defend on Turn 2")
+	_assert_eq(_cm.player_block, 5, "Turn 2 Defend grants full 5 block")
+
+	# 5. The Collector: +2 gold after every combat, removal costs twice as much (150g)
+	_game_state.start_new_run(&"default_oath", 405)
+	_game_state.add_oath(collector)
+	_assert_eq(_game_state.get_card_removal_cost(), 150, "The Collector doubles card removal cost (75 -> 150)")
+	_assert(not _game_state.purchase_card_removal(0), "Cannot afford 150g removal with 100g")
+	_game_state.master_deck.clear()
+	_game_state.master_deck.append(strike)
+	var weak_enemy := _make_enemy("fragile", 5, [{"type": GameEnums.EnemyIntentType.ATTACK, "damage": 1}])
+	_cm.start_combat([weak_enemy])
+	_assert(_cm.play_card(0, 0), "Kill enemy to win combat")
+	_assert_eq(_cm.state, GameEnums.CombatState.VICTORY, "Combat won")
+	_assert_eq(_game_state.gold, 102, "The Collector grants +2 gold after combat victory (100 -> 102)")
+
+
+func _test_oath_charges_persist_in_combat_and_reset_after() -> void:
+	print("Running: _test_oath_charges_persist_in_combat_and_reset_after")
+	_game_state.start_new_run(&"default_oath", 500)
+	_game_state.master_deck.clear()
+
+	var oath_slash: CardData = load("res://data/cards/oath_slash.tres")
+	var oath_breaker: CardData = load("res://data/cards/oath_breaker.tres")
+	_game_state.master_deck.append_array([oath_slash, oath_slash, oath_breaker])
+	var enemy := _make_enemy("boss", 50, [{"type": GameEnums.EnemyIntentType.DEFEND, "block": 0}])
+	_cm.start_combat([enemy])
+
+	# Generate 2 Oath Charges on Turn 1, end turn, verify they persist on Turn 2 and can power Oath Breaker.
+	_assert(_cm.play_card(_find_hand_index("oath_slash"), 0), "Play Oath Slash 1")
+	_assert(_cm.play_card(_find_hand_index("oath_slash"), 0), "Play Oath Slash 2")
+	_assert_eq(_game_state.oath_charges, 2, "Oath Charges at 2 during Turn 1")
+	_cm.end_player_turn()
+	_assert_eq(_game_state.oath_charges, 2, "Oath Charges persist across turns within combat")
+	_assert(_cm.play_card(_find_hand_index("oath_breaker"), 0), "Spend 2 Oath Charges on Turn 2 for Oath Breaker")
+	_assert_eq(_game_state.oath_charges, 0, "Oath Breaker consumed 2 Oath Charges")
+
+	# Generate 1 Oath Charge, then kill enemy -> Oath Charges reset to 0 after combat!
+	_game_state.modify_oath_charges(2)
+	var lethal_strike := _make_card("finisher", 1, GameEnums.TargetType.SINGLE_ENEMY, 50)
+	_cm.hand.append(lethal_strike)
+	_assert(_cm.play_card(_find_hand_index("finisher"), 0), "Win combat")
+	_assert_eq(_cm.state, GameEnums.CombatState.VICTORY, "Combat won")
+	_assert_eq(_game_state.oath_charges, 0, "Oath Charges reset to 0 after combat ends")
+
+
+func _test_modular_effect_system_extensibility() -> void:
+	print("Running: _test_modular_effect_system_extensibility")
+	_game_state.start_new_run(&"default_oath", 600)
+	_game_state.master_deck.clear()
+
+	var custom_calls: Array[int] = [0]
+	EffectSystem.register_handler("test_custom_pulse", func(eff: Dictionary, ctx: Dictionary) -> void:
+		custom_calls[0] += int(eff.get("amount", 0))
+		ctx["game_state"].modify_gold(int(eff.get("amount", 0)))
+	)
+
+	var custom_oath := OathData.new()
+	custom_oath.id = &"custom_oath"
+	custom_oath.effects = [{"trigger": GameEnums.RelicTrigger.ON_COMBAT_START, "type": "test_custom_pulse", "amount": 5}]
+	_game_state.add_oath(custom_oath)
+
+	var enemy := _make_enemy("dummy", 10, [{"type": GameEnums.EnemyIntentType.DEFEND, "block": 0}])
+	_cm.start_combat([enemy])
+	_assert_eq(custom_calls[0], 5, "Modular EffectSystem executed custom handler from OathData")
+	_assert_eq(_game_state.gold, 105, "Custom Oath handler modified gold via context without touching CombatManager")
+	EffectSystem.clear_custom_handlers()
 
 
 func _find_hand_index(card_id_str: String) -> int:

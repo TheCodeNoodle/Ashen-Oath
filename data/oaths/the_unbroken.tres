@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OathData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/oath_data.gd" id="1_oath"]
+
+[resource]
+script = ExtResource("1_oath")
+id = &"the_unbroken"
+oath_name = "The Unbroken"
+description = "Start each combat with 12 block. Cannot gain block from cards on the first turn."
+effects = Array[Dictionary]([{
+"amount": 12,
+"trigger": 2,
+"type": "gain_block"
+}, {
+"modifier": "block_cards_on_turn",
+"turn": 1
+}])

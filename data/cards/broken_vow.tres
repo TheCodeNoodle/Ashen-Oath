@@ -13,3 +13,5 @@ target_type = 3
 cost = 0
 hp_loss = 3
 energy_gain = 2
+upgraded_description = "Gain 2 Energy. Lose 1 HP."
+upgrade_hp_loss_delta = -2

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="OathData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/oath_data.gd" id="1_oath"]
+
+[resource]
+script = ExtResource("1_oath")
+id = &"bloodbound"
+oath_name = "Bloodbound"
+description = "Attacks deal 3 additional damage. Healing is 50% less effective."
+effects = Array[Dictionary]([{
+"bonus": 3,
+"modifier": "attack_damage"
+}, {
+"modifier": "healing_multiplier",
+"multiplier": 0.5
+}])

@@ -12,3 +12,5 @@ rarity = 0
 target_type = 3
 cost = 1
 base_block = 5
+upgraded_description = "Gain 8 Block."
+upgrade_block_bonus = 3

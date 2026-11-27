@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"feint"
+card_name = "Ashen Feint"
+description = "Apply 2 Weak. Draw 1 card."
+card_type = 1
+rarity = 1
+target_type = 1
+cost = 0
+draw_count = 1
+custom_effects = Array[Dictionary]([{
+"amount": 2,
+"status": 3,
+"target": "enemy",
+"type": "apply_status"
+}])
+upgraded_description = "Apply 3 Weak. Draw 1 card."
+upgrade_custom_effect_bonuses = Array[int]([1])

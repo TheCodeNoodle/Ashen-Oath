@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"crimson_ward"
+card_name = "Crimson Ward"
+description = "Gain 10 Block. Heal 4 HP. Exhaust."
+card_type = 1
+rarity = 2
+target_type = 3
+cost = 2
+exhausts = true
+base_block = 10
+base_heal = 4
+upgraded_description = "Gain 13 Block. Heal 6 HP. Exhaust."
+upgrade_block_bonus = 3
+upgrade_heal_bonus = 2

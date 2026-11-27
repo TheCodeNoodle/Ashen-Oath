@@ -12,3 +12,5 @@ rarity = 0
 target_type = 1
 cost = 1
 base_damage = 6
+upgraded_description = "Deal 9 damage."
+upgrade_damage_bonus = 3

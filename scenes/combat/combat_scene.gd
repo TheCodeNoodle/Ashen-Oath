@@ -7,15 +7,25 @@ const ENEMY_GRAVE_ARCHER_PATH := "res://data/enemies/grave_archer.tres"
 const ENEMY_OATHBOUND_KNIGHT_PATH := "res://data/enemies/oathbound_knight.tres"
 const ENEMY_ASHEN_PRIEST_PATH := "res://data/enemies/ashen_priest.tres"
 
+const OATH_PATHS: Array[String] = [
+	"res://data/oaths/bloodbound.tres",
+	"res://data/oaths/the_silent.tres",
+	"res://data/oaths/the_unbroken.tres",
+	"res://data/oaths/the_collector.tres",
+]
+
 @onready var combat_manager: CombatManager = $CombatManager
 
 @onready var hp_label: Label = %HPLabel
 @onready var block_label: Label = %BlockLabel
 @onready var energy_label: Label = %EnergyLabel
 @onready var oath_label: Label = %OathLabel
+@onready var gold_label: Label = %GoldLabel
 @onready var relics_label: Label = %RelicsLabel
 @onready var turn_label: Label = %TurnLabel
 @onready var player_status_label: Label = %PlayerStatusLabel
+@onready var deck_button: Button = %DeckButton
+@onready var oaths_button: Button = %OathsButton
 @onready var menu_button: Button = %MenuButton
 
 @onready var player_hp_bar: ProgressBar = %PlayerHPBar
@@ -32,17 +42,33 @@ const ENEMY_ASHEN_PRIEST_PATH := "res://data/enemies/ashen_priest.tres"
 @onready var outcome_overlay: CenterContainer = %OutcomeOverlay
 @onready var outcome_title_label: Label = %OutcomeTitleLabel
 @onready var outcome_details_label: Label = %OutcomeDetailsLabel
+@onready var reward_section: VBoxContainer = %RewardSection
+@onready var reward_cards_hbox: HBoxContainer = %RewardCardsHBox
+@onready var skip_reward_button: Button = %SkipRewardButton
 @onready var next_encounter_button: Button = %NextEncounterButton
 @onready var return_menu_button: Button = %ReturnMenuButton
+
+@onready var deck_modal_overlay: CenterContainer = %DeckModalOverlay
+@onready var deck_title_label: Label = %DeckTitleLabel
+@onready var deck_list_vbox: VBoxContainer = %DeckListVBox
+@onready var close_deck_button: Button = %CloseDeckButton
+
+@onready var oaths_modal_overlay: CenterContainer = %OathsModalOverlay
+@onready var oaths_title_label: Label = %OathsTitleLabel
+@onready var oaths_list_vbox: VBoxContainer = %OathsListVBox
+@onready var close_oaths_button: Button = %CloseOathsButton
 
 var _selected_hand_index: int = -1
 var _enemy_widgets: Array[Dictionary] = []
 var _encounter_number: int = 0
+var _current_reward_choices: Array[CardData] = []
 
 
 func _ready() -> void:
 	_connect_signals()
 	outcome_overlay.visible = false
+	deck_modal_overlay.visible = false
+	oaths_modal_overlay.visible = false
 
 	if not GameState.in_run:
 		GameState.start_new_run(&"default_oath")
@@ -52,19 +78,32 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		_clear_card_selection()
+		if deck_modal_overlay.visible:
+			deck_modal_overlay.visible = false
+		elif oaths_modal_overlay.visible:
+			oaths_modal_overlay.visible = false
+		else:
+			_clear_card_selection()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		_clear_card_selection()
 
 
 func _connect_signals() -> void:
 	menu_button.pressed.connect(_on_return_menu_pressed)
+	deck_button.pressed.connect(_open_deck_modal)
+	oaths_button.pressed.connect(_open_oaths_modal)
+	close_deck_button.pressed.connect(func() -> void: deck_modal_overlay.visible = false)
+	close_oaths_button.pressed.connect(func() -> void: oaths_modal_overlay.visible = false)
+	skip_reward_button.pressed.connect(_on_skip_reward_pressed)
 	end_turn_button.pressed.connect(_on_end_turn_pressed)
 	next_encounter_button.pressed.connect(_start_next_encounter)
 	return_menu_button.pressed.connect(_on_return_menu_pressed)
 
 	GameState.hp_changed.connect(_on_player_hp_changed)
+	GameState.gold_changed.connect(_on_gold_changed)
 	GameState.oath_charges_changed.connect(_on_oath_charges_changed)
+	GameState.deck_updated.connect(_on_deck_updated)
+	GameState.oaths_updated.connect(_on_oaths_updated)
 
 	combat_manager.state_changed.connect(_on_combat_state_changed)
 	combat_manager.combat_started.connect(_on_combat_started)
@@ -113,11 +152,32 @@ func _build_encounter_enemies(encounter_idx: int) -> Array[EnemyData]:
 
 func _refresh_top_hud() -> void:
 	_on_player_hp_changed(GameState.current_hp, GameState.max_hp)
+	_on_gold_changed(GameState.gold)
 	_on_oath_charges_changed(GameState.oath_charges, GameState.max_oath_charges)
 	_on_player_block_changed(combat_manager.player_block)
 	_on_energy_changed(combat_manager.current_energy, combat_manager.max_energy)
 	_on_player_statuses_changed(combat_manager.player_statuses)
+	_on_deck_updated()
+	_on_oaths_updated()
 	_refresh_relics_label()
+
+
+func _on_gold_changed(new_gold: int) -> void:
+	gold_label.text = "Gold: %d" % new_gold
+	if deck_modal_overlay.visible:
+		_populate_deck_modal()
+
+
+func _on_deck_updated() -> void:
+	deck_button.text = "Deck (%d)" % GameState.master_deck.size()
+	if deck_modal_overlay.visible:
+		_populate_deck_modal()
+
+
+func _on_oaths_updated() -> void:
+	oaths_button.text = "Oaths (%d/%d)" % [GameState.active_oaths.size(), GameState.MAX_OATHS]
+	if oaths_modal_overlay.visible:
+		_populate_oaths_modal()
 
 
 func _refresh_relics_label() -> void:
@@ -216,20 +276,174 @@ func _on_combat_ended(victory: bool) -> void:
 
 	outcome_overlay.visible = true
 	if victory:
-		SaveManager.save_run()
 		outcome_title_label.text = "VICTORY"
 		outcome_details_label.text = (
-			"Encounter %d cleared! Remaining HP: %d / %d."
-			% [_encounter_number, GameState.current_hp, GameState.max_hp]
+			"Encounter %d cleared! Remaining HP: %d / %d | Gold: %d"
+			% [_encounter_number, GameState.current_hp, GameState.max_hp, GameState.gold]
 		)
-		next_encounter_button.visible = true
-		next_encounter_button.grab_focus()
+		_show_card_rewards()
+		SaveManager.save_run()
 	else:
 		SaveManager.delete_saved_run()
+		reward_section.visible = false
 		outcome_title_label.text = "DEFEAT"
 		outcome_details_label.text = "You fell in combat on Encounter %d." % _encounter_number
 		next_encounter_button.visible = false
 		return_menu_button.grab_focus()
+
+
+func _show_card_rewards() -> void:
+	for child in reward_cards_hbox.get_children():
+		child.queue_free()
+
+	_current_reward_choices = CardRewardGenerator.generate_card_choices(3)
+	reward_section.visible = true
+	next_encounter_button.visible = false
+
+	for i in _current_reward_choices.size():
+		var card: CardData = _current_reward_choices[i]
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(185, 170)
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.text = "[%s]\n[%d E] %s\n\n%s" % [
+			_rarity_name(card.rarity),
+			card.cost,
+			card.card_name,
+			card.description,
+		]
+		btn.pressed.connect(_on_reward_card_picked.bind(i))
+		reward_cards_hbox.add_child(btn)
+
+
+func _on_reward_card_picked(choice_index: int) -> void:
+	if choice_index >= 0 and choice_index < _current_reward_choices.size():
+		GameState.add_card_to_deck(_current_reward_choices[choice_index])
+		SaveManager.save_run()
+	_finish_reward_step()
+
+
+func _on_skip_reward_pressed() -> void:
+	_finish_reward_step()
+
+
+func _finish_reward_step() -> void:
+	reward_section.visible = false
+	next_encounter_button.visible = true
+	next_encounter_button.grab_focus()
+
+
+func _open_deck_modal() -> void:
+	oaths_modal_overlay.visible = false
+	deck_modal_overlay.visible = true
+	_populate_deck_modal()
+
+
+func _populate_deck_modal() -> void:
+	for child in deck_list_vbox.get_children():
+		child.queue_free()
+
+	var remove_cost: int = GameState.get_card_removal_cost()
+	deck_title_label.text = "Master Deck (%d cards) — Removal Cost: %dg" % [GameState.master_deck.size(), remove_cost]
+
+	for i in GameState.master_deck.size():
+		var card: CardData = GameState.master_deck[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+
+		var info := Label.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.text = "[%d E | %s] %s — %s" % [
+			card.cost,
+			_rarity_name(card.rarity),
+			card.card_name,
+			card.description,
+		]
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(info)
+
+		var upgrade_btn := Button.new()
+		upgrade_btn.text = "Upgrade" if card.can_upgrade() else "Upgraded"
+		upgrade_btn.disabled = not card.can_upgrade()
+		upgrade_btn.pressed.connect(func() -> void:
+			GameState.upgrade_card_in_deck(i)
+		)
+		row.add_child(upgrade_btn)
+
+		var dup_btn := Button.new()
+		dup_btn.text = "Duplicate"
+		dup_btn.pressed.connect(func() -> void:
+			GameState.duplicate_card_in_deck(i)
+		)
+		row.add_child(dup_btn)
+
+		var remove_btn := Button.new()
+		remove_btn.text = "Remove (%dg)" % remove_cost
+		remove_btn.disabled = GameState.gold < remove_cost
+		remove_btn.pressed.connect(func() -> void:
+			GameState.purchase_card_removal(i)
+		)
+		row.add_child(remove_btn)
+
+		deck_list_vbox.add_child(row)
+
+
+func _open_oaths_modal() -> void:
+	deck_modal_overlay.visible = false
+	oaths_modal_overlay.visible = true
+	_populate_oaths_modal()
+
+
+func _populate_oaths_modal() -> void:
+	for child in oaths_list_vbox.get_children():
+		child.queue_free()
+
+	oaths_title_label.text = "Oaths (%d / %d Active)" % [GameState.active_oaths.size(), GameState.MAX_OATHS]
+	for path in OATH_PATHS:
+		if not ResourceLoader.exists(path):
+			continue
+		var oath: OathData = load(path) as OathData
+		if oath == null:
+			continue
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+
+		var info := Label.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.text = "%s — %s" % [oath.oath_name, oath.description]
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(info)
+
+		var is_active: bool = GameState.has_oath(oath.id)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(120, 0)
+		if is_active:
+			btn.text = "Remove"
+			btn.pressed.connect(func() -> void:
+				GameState.remove_oath(oath.id)
+			)
+		else:
+			btn.text = "Bind Oath"
+			btn.disabled = not GameState.can_add_oath(oath)
+			btn.pressed.connect(func() -> void:
+				GameState.add_oath(oath)
+			)
+		row.add_child(btn)
+		oaths_list_vbox.add_child(row)
+
+
+static func _rarity_name(rarity: GameEnums.Rarity) -> String:
+	match rarity:
+		GameEnums.Rarity.STARTER:
+			return "Starter"
+		GameEnums.Rarity.COMMON:
+			return "Common"
+		GameEnums.Rarity.UNCOMMON:
+			return "Uncommon"
+		GameEnums.Rarity.RARE:
+			return "Rare"
+		_:
+			return "Special"
 
 
 func _rebuild_enemies_ui(enemies: Array[Dictionary]) -> void:

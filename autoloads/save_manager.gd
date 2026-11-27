@@ -12,9 +12,11 @@ const SAVE_VERSION: int = 1
 
 const CARDS_DIR: String = "res://data/cards/"
 const RELICS_DIR: String = "res://data/relics/"
+const OATHS_DIR: String = "res://data/oaths/"
 
 var _card_cache: Dictionary = {}
 var _relic_cache: Dictionary = {}
+var _oath_cache: Dictionary = {}
 
 
 func has_saved_run() -> bool:
@@ -70,7 +72,8 @@ func load_run() -> Error:
 	var ok: bool = GameState.from_save_dict(
 		state_dict,
 		Callable(self, "get_card_by_id"),
-		Callable(self, "get_relic_by_id")
+		Callable(self, "get_relic_by_id"),
+		Callable(self, "get_oath_by_id")
 	)
 	if not ok:
 		return ERR_INVALID_DATA
@@ -123,15 +126,22 @@ func get_relic_by_id(relic_id: StringName) -> RelicData:
 	return _relic_cache.get(relic_id, null) as RelicData
 
 
+func get_oath_by_id(oath_id: StringName) -> OathData:
+	_ensure_resource_caches()
+	return _oath_cache.get(oath_id, null) as OathData
+
+
 func refresh_resource_caches() -> void:
 	_card_cache.clear()
 	_relic_cache.clear()
+	_oath_cache.clear()
 	_index_resources(CARDS_DIR, CardData, _card_cache)
 	_index_resources(RELICS_DIR, RelicData, _relic_cache)
+	_index_resources(OATHS_DIR, OathData, _oath_cache)
 
 
 func _ensure_resource_caches() -> void:
-	if _card_cache.is_empty() and _relic_cache.is_empty():
+	if _card_cache.is_empty() and _relic_cache.is_empty() and _oath_cache.is_empty():
 		refresh_resource_caches()
 
 

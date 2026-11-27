@@ -76,7 +76,13 @@ text = "Energy: 3 / 3"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Oath Charges: 0 / 5"
+text = "Oath Charges: 0 / 10"
+
+[node name="GoldLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Gold: 100"
 
 [node name="RelicsLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
 unique_name_in_owner = true
@@ -96,6 +102,16 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Turn 1 | Player Turn"
+
+[node name="DeckButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Deck (10)"
+
+[node name="OathsButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Oaths (0/3)"
 
 [node name="MenuButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
 unique_name_in_owner = true
@@ -248,7 +264,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="OutcomePanel" type="PanelContainer" parent="OutcomeOverlay"]
-custom_minimum_size = Vector2(440, 260)
+custom_minimum_size = Vector2(680, 360)
 layout_mode = 2
 
 [node name="OutcomeMargin" type="MarginContainer" parent="OutcomeOverlay/OutcomePanel"]
@@ -278,6 +294,31 @@ text = "Encounter cleared."
 horizontal_alignment = 1
 autowrap_mode = 2
 
+[node name="RewardSection" type="VBoxContainer" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RewardPromptLabel" type="Label" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Choose 1 Card Reward or Skip:"
+horizontal_alignment = 1
+
+[node name="RewardCardsHBox" type="HBoxContainer" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SkipRewardButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 38)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Skip Reward"
+
 [node name="NextEncounterButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
@@ -289,3 +330,97 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Return to Main Menu"
+
+[node name="DeckModalOverlay" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DeckPanel" type="PanelContainer" parent="DeckModalOverlay"]
+custom_minimum_size = Vector2(780, 560)
+layout_mode = 2
+
+[node name="DeckMargin" type="MarginContainer" parent="DeckModalOverlay/DeckPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="DeckVBox" type="VBoxContainer" parent="DeckModalOverlay/DeckPanel/DeckMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DeckTitleLabel" type="Label" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Master Deck (10)"
+horizontal_alignment = 1
+
+[node name="DeckScroll" type="ScrollContainer" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DeckListVBox" type="VBoxContainer" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox/DeckScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CloseDeckButton" type="Button" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"
+
+[node name="OathsModalOverlay" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OathsPanel" type="PanelContainer" parent="OathsModalOverlay"]
+custom_minimum_size = Vector2(680, 480)
+layout_mode = 2
+
+[node name="OathsMargin" type="MarginContainer" parent="OathsModalOverlay/OathsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="OathsVBox" type="VBoxContainer" parent="OathsModalOverlay/OathsPanel/OathsMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OathsTitleLabel" type="Label" parent="OathsModalOverlay/OathsPanel/OathsMargin/OathsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Active Oaths (0 / 3)"
+horizontal_alignment = 1
+
+[node name="OathsListVBox" type="VBoxContainer" parent="OathsModalOverlay/OathsPanel/OathsMargin/OathsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="CloseOathsButton" type="Button" parent="OathsModalOverlay/OathsPanel/OathsMargin/OathsVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OathData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/oath_data.gd" id="1_oath"]
+
+[resource]
+script = ExtResource("1_oath")
+id = &"the_collector"
+oath_name = "The Collector"
+description = "Gain 2 gold after every combat. Card removal costs twice as much."
+effects = Array[Dictionary]([{
+"amount": 2,
+"trigger": 8,
+"type": "gain_gold"
+}, {
+"modifier": "card_removal_cost_multiplier",
+"multiplier": 2.0
+}])

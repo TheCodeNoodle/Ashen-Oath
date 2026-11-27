@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="OathData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/oath_data.gd" id="1_oath"]
+
+[resource]
+script = ExtResource("1_oath")
+id = &"the_silent"
+oath_name = "The Silent"
+description = "Every third player turn grants 1 additional energy, and draws 1 fewer card."
+effects = Array[Dictionary]([{
+"bonus": 1,
+"condition": {
+"every_n_turns": 3
+},
+"modifier": "turn_energy"
+}, {
+"condition": {
+"every_n_turns": 3
+},
+"delta": -1,
+"modifier": "turn_draw"
+}])

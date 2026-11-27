@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"serrated_edge"
+card_name = "Serrated Edge"
+description = "Deal 5 damage. Apply 3 Bleed."
+card_type = 0
+rarity = 1
+target_type = 1
+cost = 1
+base_damage = 5
+custom_effects = Array[Dictionary]([{
+"amount": 3,
+"status": 7,
+"target": "enemy",
+"type": "apply_status"
+}])
+upgraded_description = "Deal 7 damage. Apply 4 Bleed."
+upgrade_damage_bonus = 2
+upgrade_custom_effect_bonuses = Array[int]([1])

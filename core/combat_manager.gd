@@ -43,6 +43,7 @@ func start_combat(encounter_enemies: Array[EnemyData]) -> void:
 	current_energy = max_energy
 	player_block = 0
 	player_statuses.clear()
+	GameState.reset_oath_charges()
 
 	_setup_piles_from_deck()
 	_setup_enemies(encounter_enemies)
@@ -231,16 +232,21 @@ func _begin_player_turn() -> void:
 	if state == GameEnums.CombatState.VICTORY or state == GameEnums.CombatState.DEFEAT:
 		return
 
-	turn_number += 1
-	player_block = 0
-	player_block_changed.emit(player_block)
+	if turn_number > 0:
+		player_block = 0
+		player_block_changed.emit(player_block)
 
-	current_energy = max_energy
+	turn_number += 1
+
+	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var energy_bonus: int = EffectSystem.get_turn_energy_delta(sources, turn_number)
+	current_energy = maxi(0, max_energy + energy_bonus)
 	energy_changed.emit(current_energy, max_energy)
 
 	_set_state(GameEnums.CombatState.PLAYER_TURN)
 	_trigger_relics(GameEnums.RelicTrigger.ON_TURN_START)
-	draw_cards(DEFAULT_HAND_DRAW)
+	var cards_to_draw: int = maxi(0, DEFAULT_HAND_DRAW + EffectSystem.get_turn_draw_delta(sources, turn_number))
+	draw_cards(cards_to_draw)
 	_roll_enemy_intents()
 	turn_started.emit(turn_number)
 
@@ -344,13 +350,13 @@ func _resolve_card_effects(card: CardData, target_enemy_index: int) -> void:
 		GameState.modify_oath_charges(card.oath_charge_gain)
 
 	if card.energy_gain > 0:
-		current_energy += card.energy_gain
-		energy_changed.emit(current_energy, max_energy)
+		modify_energy(card.energy_gain)
+
+	if card.base_heal > 0:
+		GameState.heal(card.base_heal)
 
 	if card.base_block > 0:
-		var gained_block: int = _calculate_block(card.base_block, player_statuses)
-		player_block += gained_block
-		player_block_changed.emit(player_block)
+		grant_player_block(card.base_block, true, card)
 
 	if card.card_type == GameEnums.CardType.ATTACK or card.base_damage > 0:
 		var bleed_dmg: int = int(player_statuses.get(GameEnums.StatusType.BLEED, 0))
@@ -362,8 +368,9 @@ func _resolve_card_effects(card: CardData, target_enemy_index: int) -> void:
 	if card.base_damage > 0:
 		_apply_card_damage(card, target_enemy_index)
 
-	for effect in card.custom_effects:
-		_apply_custom_effect(effect, target_enemy_index)
+	if not card.custom_effects.is_empty():
+		var ctx: Dictionary = _build_effect_context({"card": card, "target_enemy_index": target_enemy_index})
+		EffectSystem.execute_effects(card.custom_effects, ctx)
 
 	if card.draw_count > 0:
 		draw_cards(card.draw_count)
@@ -371,6 +378,8 @@ func _resolve_card_effects(card: CardData, target_enemy_index: int) -> void:
 
 func _apply_card_damage(card: CardData, target_enemy_index: int) -> void:
 	var hits: int = maxi(1, card.hit_count)
+	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var damage_bonus: int = EffectSystem.get_attack_damage_bonus(sources, {"card": card, "turn_number": turn_number})
 	match card.target_type:
 		GameEnums.TargetType.SINGLE_ENEMY:
 			for _h in hits:
@@ -379,7 +388,7 @@ func _apply_card_damage(card: CardData, target_enemy_index: int) -> void:
 				var enemy: Dictionary = active_enemies[target_enemy_index]
 				if int(enemy["current_hp"]) <= 0:
 					break
-				var dmg: int = _calculate_attack_damage(card.base_damage, player_statuses, enemy["statuses"])
+				var dmg: int = _compute_attack_damage(card.base_damage, player_statuses, enemy["statuses"], damage_bonus)
 				_damage_enemy(target_enemy_index, dmg)
 		GameEnums.TargetType.ALL_ENEMIES:
 			for _h in hits:
@@ -387,29 +396,63 @@ func _apply_card_damage(card: CardData, target_enemy_index: int) -> void:
 					var enemy: Dictionary = active_enemies[i]
 					if int(enemy["current_hp"]) <= 0:
 						continue
-					var dmg: int = _calculate_attack_damage(card.base_damage, player_statuses, enemy["statuses"])
+					var dmg: int = _compute_attack_damage(card.base_damage, player_statuses, enemy["statuses"], damage_bonus)
 					_damage_enemy(i, dmg)
 
 
+func grant_player_block(base_amount: int, from_card: bool = true, card: CardData = null) -> void:
+	if base_amount <= 0:
+		return
+	if from_card:
+		var sources: Array = EffectSystem.collect_active_sources(GameState)
+		if not EffectSystem.is_card_block_allowed(sources, {"turn_number": turn_number, "card": card}):
+			return
+		var gained: int = _calculate_block(base_amount, player_statuses)
+		player_block += gained
+	else:
+		player_block += base_amount
+	player_block_changed.emit(player_block)
+
+
+func modify_energy(delta: int) -> void:
+	current_energy = maxi(0, current_energy + delta)
+	energy_changed.emit(current_energy, max_energy)
+
+
+func apply_direct_damage(base_amount: int, target: String, target_enemy_index: int) -> void:
+	if base_amount <= 0:
+		return
+	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var bonus: int = EffectSystem.get_attack_damage_bonus(sources, {"turn_number": turn_number})
+	if target == "all_enemies":
+		for i in active_enemies.size():
+			if int(active_enemies[i]["current_hp"]) > 0:
+				var dmg: int = _compute_attack_damage(base_amount, player_statuses, active_enemies[i]["statuses"], bonus)
+				_damage_enemy(i, dmg)
+	elif target_enemy_index >= 0 and target_enemy_index < active_enemies.size():
+		if int(active_enemies[target_enemy_index]["current_hp"]) > 0:
+			var dmg: int = _compute_attack_damage(base_amount, player_statuses, active_enemies[target_enemy_index]["statuses"], bonus)
+			_damage_enemy(target_enemy_index, dmg)
+
+
+func apply_status(status_type: int, amount: int, target: String, target_enemy_index: int) -> void:
+	if target == "player":
+		_add_status(player_statuses, status_type, amount)
+		player_statuses_changed.emit(player_statuses.duplicate())
+	elif target == "all_enemies":
+		for i in active_enemies.size():
+			if int(active_enemies[i]["current_hp"]) > 0:
+				_add_status(active_enemies[i]["statuses"], status_type, amount)
+				enemy_updated.emit(i, active_enemies[i])
+	elif target_enemy_index >= 0 and target_enemy_index < active_enemies.size():
+		if int(active_enemies[target_enemy_index]["current_hp"]) > 0:
+			_add_status(active_enemies[target_enemy_index]["statuses"], status_type, amount)
+			enemy_updated.emit(target_enemy_index, active_enemies[target_enemy_index])
+
+
 func _apply_custom_effect(effect: Dictionary, target_enemy_index: int) -> void:
-	var effect_type: String = str(effect.get("type", ""))
-	match effect_type:
-		"apply_status":
-			var status_type: int = int(effect.get("status", GameEnums.StatusType.VULNERABLE))
-			var amount: int = int(effect.get("amount", 0))
-			var target: String = str(effect.get("target", "enemy"))
-			if target == "player":
-				_add_status(player_statuses, status_type, amount)
-				player_statuses_changed.emit(player_statuses.duplicate())
-			elif target == "all_enemies":
-				for i in active_enemies.size():
-					if int(active_enemies[i]["current_hp"]) > 0:
-						_add_status(active_enemies[i]["statuses"], status_type, amount)
-						enemy_updated.emit(i, active_enemies[i])
-			elif target_enemy_index >= 0 and target_enemy_index < active_enemies.size():
-				if int(active_enemies[target_enemy_index]["current_hp"]) > 0:
-					_add_status(active_enemies[target_enemy_index]["statuses"], status_type, amount)
-					enemy_updated.emit(target_enemy_index, active_enemies[target_enemy_index])
+	var ctx: Dictionary = _build_effect_context({"target_enemy_index": target_enemy_index})
+	EffectSystem.execute_effect(effect, ctx)
 
 
 func _execute_single_enemy_intent(enemy_index: int, enemy: Dictionary) -> void:
@@ -497,8 +540,13 @@ func _calculate_attack_damage(base: int, attacker_statuses: Dictionary, defender
 	return _compute_attack_damage(base, attacker_statuses, defender_statuses)
 
 
-static func _compute_attack_damage(base: int, attacker_statuses: Dictionary, defender_statuses: Dictionary) -> int:
-	var dmg: float = float(base + int(attacker_statuses.get(GameEnums.StatusType.STRENGTH, 0)))
+static func _compute_attack_damage(
+	base: int,
+	attacker_statuses: Dictionary,
+	defender_statuses: Dictionary,
+	flat_bonus: int = 0
+) -> int:
+	var dmg: float = float(base + flat_bonus + int(attacker_statuses.get(GameEnums.StatusType.STRENGTH, 0)))
 	if int(attacker_statuses.get(GameEnums.StatusType.WEAK, 0)) > 0:
 		dmg *= 0.75
 	if int(defender_statuses.get(GameEnums.StatusType.VULNERABLE, 0)) > 0:
@@ -543,6 +591,7 @@ func _tick_end_of_turn_statuses(statuses: Dictionary) -> void:
 func _check_combat_outcome() -> bool:
 	if GameState.current_hp <= 0:
 		_set_state(GameEnums.CombatState.DEFEAT)
+		GameState.reset_oath_charges()
 		GameState.end_run(false)
 		combat_ended.emit(false)
 		return true
@@ -550,6 +599,7 @@ func _check_combat_outcome() -> bool:
 	if get_living_enemy_count() == 0 and not active_enemies.is_empty():
 		_set_state(GameEnums.CombatState.VICTORY)
 		_trigger_relics(GameEnums.RelicTrigger.ON_COMBAT_END)
+		GameState.reset_oath_charges()
 		combat_ended.emit(true)
 		return true
 
@@ -567,20 +617,18 @@ func _emit_piles_updated() -> void:
 	piles_updated.emit(draw_pile.size(), hand, discard_pile.size(), exhaust_pile.size())
 
 
-func _trigger_relics(trigger: GameEnums.RelicTrigger, _context: Dictionary = {}) -> void:
-	for relic in GameState.relics:
-		if relic == null or relic.trigger != trigger:
-			continue
-		var params: Dictionary = relic.effect_params
-		if params.has("oath_charges"):
-			GameState.modify_oath_charges(int(params["oath_charges"]))
-		if params.has("block"):
-			player_block += int(params["block"])
-			player_block_changed.emit(player_block)
-		if params.has("energy"):
-			current_energy += int(params["energy"])
-			energy_changed.emit(current_energy, max_energy)
-		if params.has("draw"):
-			draw_cards(int(params["draw"]))
-		if params.has("heal"):
-			GameState.modify_hp(int(params["heal"]))
+func _build_effect_context(extra: Dictionary = {}) -> Dictionary:
+	var ctx: Dictionary = {
+		"combat_manager": self,
+		"game_state": GameState,
+		"turn_number": turn_number,
+	}
+	for k in extra.keys():
+		ctx[k] = extra[k]
+	return ctx
+
+
+func _trigger_relics(trigger: GameEnums.RelicTrigger, context: Dictionary = {}) -> void:
+	var sources: Array = EffectSystem.collect_active_sources(GameState)
+	var full_ctx: Dictionary = _build_effect_context(context)
+	EffectSystem.execute_trigger(sources, trigger, full_ctx)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"ashen_judgment"
+card_name = "Ashen Judgment"
+description = "Requires 3 Oath Charges. Deal 26 damage and apply 5 Burn to ALL enemies. Exhaust."
+card_type = 0
+rarity = 3
+target_type = 2
+cost = 2
+oath_charge_cost = 3
+exhausts = true
+base_damage = 26
+custom_effects = Array[Dictionary]([{
+"amount": 5,
+"status": 6,
+"target": "all_enemies",
+"type": "apply_status"
+}])
+upgraded_description = "Requires 3 Oath Charges. Deal 34 damage and apply 7 Burn to ALL enemies. Exhaust."
+upgrade_damage_bonus = 8
+upgrade_custom_effect_bonuses = Array[int]([2])

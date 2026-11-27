@@ -9,12 +9,15 @@ signal gold_changed(new_gold: int)
 signal oath_charges_changed(current_charges: int, max_charges: int)
 signal deck_updated
 signal relic_added(relic: RelicData)
+signal oaths_updated
 signal act_changed(new_act: int)
 
 const DEFAULT_MAX_HP: int = 70
 const DEFAULT_BASE_ENERGY: int = 3
-const DEFAULT_MAX_OATH_CHARGES: int = 5
+const DEFAULT_MAX_OATH_CHARGES: int = 10
 const DEFAULT_STARTING_GOLD: int = 100
+const BASE_CARD_REMOVAL_COST: int = 75
+const MAX_OATHS: int = 3
 const MAX_ACTS: int = 3
 
 var in_run: bool = false
@@ -32,6 +35,7 @@ var max_oath_charges: int = DEFAULT_MAX_OATH_CHARGES
 
 var master_deck: Array[CardData] = []
 var relics: Array[RelicData] = []
+var active_oaths: Array[OathData] = []
 ## Placeholder dictionary for branching map progression state.
 var map_state: Dictionary = {}
 
@@ -54,6 +58,7 @@ func start_new_run(oath_id: StringName = &"none", custom_seed: int = 0) -> void:
 
 	master_deck.clear()
 	relics.clear()
+	active_oaths.clear()
 	map_state.clear()
 
 	_populate_starter_loadout()
@@ -62,6 +67,7 @@ func start_new_run(oath_id: StringName = &"none", custom_seed: int = 0) -> void:
 	gold_changed.emit(gold)
 	oath_charges_changed.emit(oath_charges, max_oath_charges)
 	act_changed.emit(current_act)
+	oaths_updated.emit()
 	deck_updated.emit()
 	run_started.emit()
 
@@ -72,8 +78,24 @@ func end_run(victory: bool) -> void:
 
 
 func modify_hp(delta: int) -> void:
+	if delta > 0:
+		heal(delta)
+		return
 	current_hp = clampi(current_hp + delta, 0, max_hp)
 	hp_changed.emit(current_hp, max_hp)
+
+
+func heal(amount: int) -> int:
+	if amount <= 0:
+		return 0
+	var sources: Array = EffectSystem.collect_active_sources(self)
+	var mult: float = EffectSystem.get_healing_multiplier(sources)
+	var effective_heal: int = maxi(0, int(floor(float(amount) * mult)))
+	var previous_hp: int = current_hp
+	current_hp = clampi(current_hp + effective_heal, 0, max_hp)
+	var actual_healed: int = current_hp - previous_hp
+	hp_changed.emit(current_hp, max_hp)
+	return actual_healed
 
 
 func modify_max_hp(delta: int) -> void:
@@ -92,10 +114,15 @@ func modify_oath_charges(delta: int) -> void:
 	oath_charges_changed.emit(oath_charges, max_oath_charges)
 
 
+func reset_oath_charges() -> void:
+	oath_charges = 0
+	oath_charges_changed.emit(oath_charges, max_oath_charges)
+
+
 func add_card_to_deck(card: CardData) -> void:
 	if card == null:
 		return
-	master_deck.append(card)
+	master_deck.append(card.duplicate(true) as CardData)
 	deck_updated.emit()
 
 
@@ -105,6 +132,44 @@ func remove_card_from_deck(index: int) -> bool:
 	master_deck.remove_at(index)
 	deck_updated.emit()
 	return true
+
+
+func upgrade_card_in_deck(index: int) -> bool:
+	if index < 0 or index >= master_deck.size():
+		return false
+	var card: CardData = master_deck[index]
+	if card == null or not card.can_upgrade():
+		return false
+	master_deck[index] = card.create_upgraded_copy()
+	deck_updated.emit()
+	return true
+
+
+func duplicate_card_in_deck(index: int) -> bool:
+	if index < 0 or index >= master_deck.size():
+		return false
+	var card: CardData = master_deck[index]
+	if card == null:
+		return false
+	master_deck.append(card.duplicate(true) as CardData)
+	deck_updated.emit()
+	return true
+
+
+func get_card_removal_cost() -> int:
+	var sources: Array = EffectSystem.collect_active_sources(self)
+	var mult: float = EffectSystem.get_card_removal_cost_multiplier(sources)
+	return maxi(0, int(round(float(BASE_CARD_REMOVAL_COST) * mult)))
+
+
+func purchase_card_removal(index: int) -> bool:
+	if index < 0 or index >= master_deck.size():
+		return false
+	var cost: int = get_card_removal_cost()
+	if gold < cost:
+		return false
+	modify_gold(-cost)
+	return remove_card_from_deck(index)
 
 
 func add_relic(relic: RelicData) -> void:
@@ -121,6 +186,40 @@ func has_relic(relic_id: StringName) -> bool:
 	return false
 
 
+func can_add_oath(oath: OathData) -> bool:
+	if oath == null:
+		return false
+	if active_oaths.size() >= MAX_OATHS:
+		return false
+	return not has_oath(oath.id)
+
+
+func add_oath(oath: OathData) -> bool:
+	if not can_add_oath(oath):
+		return false
+	active_oaths.append(oath)
+	if active_oath_id == &"none":
+		active_oath_id = oath.id
+	oaths_updated.emit()
+	return true
+
+
+func remove_oath(oath_id: StringName) -> bool:
+	for i in active_oaths.size():
+		if active_oaths[i].id == oath_id:
+			active_oaths.remove_at(i)
+			oaths_updated.emit()
+			return true
+	return false
+
+
+func has_oath(oath_id: StringName) -> bool:
+	for oath in active_oaths:
+		if oath != null and oath.id == oath_id:
+			return true
+	return false
+
+
 func advance_act() -> void:
 	if current_act < MAX_ACTS:
 		current_act += 1
@@ -130,15 +229,23 @@ func advance_act() -> void:
 
 
 func to_save_dict() -> Dictionary:
-	var deck_ids: Array[String] = []
+	var deck_entries: Array[Dictionary] = []
 	for card in master_deck:
 		if card != null and card.id != &"":
-			deck_ids.append(String(card.id))
+			deck_entries.append({
+				"id": String(card.id),
+				"upgraded": card.upgraded,
+			})
 
 	var relic_ids: Array[String] = []
 	for relic in relics:
 		if relic != null and relic.id != &"":
 			relic_ids.append(String(relic.id))
+
+	var oath_ids: Array[String] = []
+	for oath in active_oaths:
+		if oath != null and oath.id != &"":
+			oath_ids.append(String(oath.id))
 
 	return {
 		"in_run": in_run,
@@ -152,13 +259,19 @@ func to_save_dict() -> Dictionary:
 		"base_energy": base_energy,
 		"oath_charges": oath_charges,
 		"max_oath_charges": max_oath_charges,
-		"deck_ids": deck_ids,
+		"deck_entries": deck_entries,
 		"relic_ids": relic_ids,
+		"oath_ids": oath_ids,
 		"map_state": map_state.duplicate(true),
 	}
 
 
-func from_save_dict(data: Dictionary, card_lookup: Callable, relic_lookup: Callable) -> bool:
+func from_save_dict(
+	data: Dictionary,
+	card_lookup: Callable,
+	relic_lookup: Callable,
+	oath_lookup: Callable = Callable()
+) -> bool:
 	if data.is_empty():
 		return false
 
@@ -176,12 +289,21 @@ func from_save_dict(data: Dictionary, card_lookup: Callable, relic_lookup: Calla
 	oath_charges = clampi(int(data.get("oath_charges", 0)), 0, max_oath_charges)
 
 	master_deck.clear()
-	for raw_id in data.get("deck_ids", []):
-		var card: CardData = card_lookup.call(StringName(str(raw_id)))
-		if card != null:
-			master_deck.append(card)
-		else:
-			push_warning("GameState: Unknown card ID in save data: %s" % str(raw_id))
+	if data.has("deck_entries"):
+		for raw_entry in data.get("deck_entries", []):
+			if raw_entry is Dictionary:
+				var card_id := StringName(str(raw_entry.get("id", "")))
+				var base_card: CardData = card_lookup.call(card_id)
+				if base_card != null:
+					var copy: CardData = base_card.create_upgraded_copy() if bool(raw_entry.get("upgraded", false)) else (base_card.duplicate(true) as CardData)
+					master_deck.append(copy)
+	else:
+		for raw_id in data.get("deck_ids", []):
+			var card: CardData = card_lookup.call(StringName(str(raw_id)))
+			if card != null:
+				master_deck.append(card.duplicate(true) as CardData)
+			else:
+				push_warning("GameState: Unknown card ID in save data: %s" % str(raw_id))
 
 	relics.clear()
 	for raw_id in data.get("relic_ids", []):
@@ -191,6 +313,13 @@ func from_save_dict(data: Dictionary, card_lookup: Callable, relic_lookup: Calla
 		else:
 			push_warning("GameState: Unknown relic ID in save data: %s" % str(raw_id))
 
+	active_oaths.clear()
+	if oath_lookup.is_valid():
+		for raw_id in data.get("oath_ids", []):
+			var oath: OathData = oath_lookup.call(StringName(str(raw_id)))
+			if oath != null and active_oaths.size() < MAX_OATHS:
+				active_oaths.append(oath)
+
 	var saved_map: Variant = data.get("map_state", {})
 	map_state = saved_map.duplicate(true) if saved_map is Dictionary else {}
 
@@ -198,6 +327,7 @@ func from_save_dict(data: Dictionary, card_lookup: Callable, relic_lookup: Calla
 	gold_changed.emit(gold)
 	oath_charges_changed.emit(oath_charges, max_oath_charges)
 	act_changed.emit(current_act)
+	oaths_updated.emit()
 	deck_updated.emit()
 	return true
 
@@ -222,4 +352,4 @@ func _append_card_copies(card_path: String, count: int) -> void:
 	if card == null:
 		return
 	for _i in count:
-		master_deck.append(card)
+		master_deck.append(card.duplicate(true) as CardData)
