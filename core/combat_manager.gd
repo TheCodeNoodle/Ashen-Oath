@@ -15,6 +15,8 @@ signal piles_updated(draw_count: int, hand: Array[CardData], discard_count: int,
 signal card_played(card: CardData, target_enemy_index: int)
 signal enemy_updated(enemy_index: int, enemy_state: Dictionary)
 signal enemy_phase_changed(enemy_index: int, phase_number: int, phase_name: String)
+signal enemy_acted(enemy_index: int, intent: Dictionary)
+signal damage_dealt(target_is_player: bool, enemy_index: int, hp_damage: int, blocked_damage: int)
 signal powers_changed(active_powers: Array[Dictionary])
 signal combat_ended(victory: bool)
 
@@ -633,6 +635,7 @@ func _execute_single_enemy_intent(enemy_index: int, enemy: Dictionary) -> void:
 			var heal_amount: int = maxi(0, int(intent.get("heal", intent.get("amount", 0))))
 			enemy["current_hp"] = mini(int(enemy["max_hp"]), int(enemy["current_hp"]) + heal_amount)
 
+	enemy_acted.emit(enemy_index, intent)
 	enemy_updated.emit(enemy_index, enemy)
 
 
@@ -646,6 +649,7 @@ func _damage_enemy(enemy_index: int, incoming_damage: int) -> void:
 	enemy["block"] = cur_block - blocked
 	var remaining: int = incoming_damage - blocked
 	enemy["current_hp"] = maxi(0, int(enemy["current_hp"]) - remaining)
+	damage_dealt.emit(false, enemy_index, remaining, blocked)
 
 	if was_alive and int(enemy["current_hp"]) == 0:
 		_trigger_relics(GameEnums.RelicTrigger.ON_ENEMY_DEFEATED, {"enemy_index": enemy_index})
@@ -705,6 +709,7 @@ func _damage_player(incoming_damage: int) -> void:
 	player_block -= blocked
 	player_block_changed.emit(player_block)
 	var remaining: int = incoming_damage - blocked
+	damage_dealt.emit(true, -1, remaining, blocked)
 	if remaining > 0:
 		GameState.modify_hp(-remaining)
 		_trigger_relics(GameEnums.RelicTrigger.ON_DAMAGE_TAKEN, {"amount": remaining})

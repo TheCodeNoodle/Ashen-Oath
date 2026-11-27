@@ -1,7 +1,35 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3 uid="uid://combat001"]
 
-[ext_resource type="Script" path="res://scenes/combat/combat_scene.gd" id="1_combat_ui"]
-[ext_resource type="Script" path="res://core/combat_manager.gd" id="2_combat_mgr"]
+[ext_resource type="Script" path="res://scenes/combat/combat_scene.gd" id="1_combatui"]
+[ext_resource type="Script" path="res://core/combat_manager.gd" id="2_combatmgr"]
+
+[sub_resource type="Gradient" id="Gradient_arena_glow"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.32, 0.1, 0.14, 0.28, 0.15, 0.08, 0.12, 0.14, 0.0509804, 0.0431373, 0.0627451, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_arena"]
+gradient = SubResource("Gradient_arena_glow")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.52)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_arena_ember"]
+offsets = PackedFloat32Array(0, 0.25, 0.8, 1)
+colors = PackedColorArray(0.784314, 0.643137, 0.364706, 0, 0.85, 0.62, 0.32, 0.55, 0.54902, 0.113725, 0.168627, 0.35, 0.05, 0.04, 0.06, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_orb"]
+bg_color = Color(0.28, 0.08, 0.12, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.784314, 0.643137, 0.364706, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
 
 [node name="CombatScene" type="Control"]
 layout_mode = 3
@@ -10,280 +38,646 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_combat_ui")
+script = ExtResource("1_combatui")
 
 [node name="CombatManager" type="Node" parent="."]
-script = ExtResource("2_combat_mgr")
+script = ExtResource("2_combatmgr")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="ArenaBackdrop" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.0784314, 0.0666667, 0.0941176, 1)
+mouse_filter = 2
 
-[node name="MainMargin" type="MarginContainer" parent="."]
+[node name="SkyVoid" type="ColorRect" parent="ArenaBackdrop"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
+mouse_filter = 2
+color = Color(0.0509804, 0.0431373, 0.0627451, 1)
 
-[node name="RootVBox" type="VBoxContainer" parent="MainMargin"]
-layout_mode = 2
-theme_override_constants/separation = 16
+[node name="StoneHorizon" type="ColorRect" parent="ArenaBackdrop"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -470.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.0745098, 0.0627451, 0.0901961, 1)
 
-[node name="TopHudPanel" type="PanelContainer" parent="MainMargin/RootVBox"]
-layout_mode = 2
+[node name="HorizonRule" type="ColorRect" parent="ArenaBackdrop/StoneHorizon"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 2.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.26, 0.21, 0.28, 0.6)
 
-[node name="HudMargin" type="MarginContainer" parent="MainMargin/RootVBox/TopHudPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 10
+[node name="ArenaGlow" type="TextureRect" parent="ArenaBackdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_arena")
+expand_mode = 1
 
-[node name="HudHBox" type="HBoxContainer" parent="MainMargin/RootVBox/TopHudPanel/HudMargin"]
-layout_mode = 2
-theme_override_constants/separation = 28
+[node name="ArenaEmbers" type="CPUParticles2D" parent="ArenaBackdrop"]
+position = Vector2(960, 740)
+amount = 24
+lifetime = 7.0
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(880, 40)
+direction = Vector2(0, -1)
+spread = 22.0
+gravity = Vector2(0, -10)
+initial_velocity_min = 16.0
+initial_velocity_max = 36.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_arena_ember")
 
-[node name="HPLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+[node name="MainVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBannerPanel" type="PanelContainer" parent="MainVBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "HP: 70 / 70"
 
-[node name="BlockLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
+[node name="TopMargin" type="MarginContainer" parent="MainVBox/TopBannerPanel"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Block: 0"
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 8
 
-[node name="EnergyLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Energy: 3 / 3"
-
-[node name="OathLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Oath Charges: 0 / 10"
-
-[node name="GoldLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Gold: 100"
-
-[node name="RelicsLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Relics: None"
-
-[node name="PlayerStatusLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 18
-text = "Statuses: None"
-
-[node name="TurnLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Turn 1 | Player Turn"
-
-[node name="DeckButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Deck (10)"
-
-[node name="OathsButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Oaths (0/3)"
-
-[node name="MenuButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Pause (Esc)"
-
-[node name="UtilityBar" type="HBoxContainer" parent="MainMargin/RootVBox"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="PotionsLabel" type="Label" parent="MainMargin/RootVBox/UtilityBar"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "Potions (0/3):"
-
-[node name="PotionsHBox" type="HBoxContainer" parent="MainMargin/RootVBox/UtilityBar"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="SpeedButton" type="Button" parent="MainMargin/RootVBox/UtilityBar"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Speed: 1.0x"
-
-[node name="PowersLabel" type="Label" parent="MainMargin/RootVBox/UtilityBar"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.75, 0.85, 1.0, 1)
-theme_override_font_sizes/font_size = 16
-text = "Active Powers: None"
-horizontal_alignment = 2
-
-[node name="ArenaHBox" type="HBoxContainer" parent="MainMargin/RootVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 40
-alignment = 1
-
-[node name="PlayerPanel" type="PanelContainer" parent="MainMargin/RootVBox/ArenaHBox"]
-custom_minimum_size = Vector2(240, 300)
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="PlayerMargin" type="MarginContainer" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
-
-[node name="PlayerVBox" type="VBoxContainer" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin"]
+[node name="TopHBox" type="HBoxContainer" parent="MainVBox/TopBannerPanel/TopMargin"]
 layout_mode = 2
 theme_override_constants/separation = 10
-alignment = 1
 
-[node name="PlayerSpritePlaceholder" type="ColorRect" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin/PlayerVBox"]
-custom_minimum_size = Vector2(140, 150)
-layout_mode = 2
-size_flags_horizontal = 4
-color = Color(0.227451, 0.360784, 0.494118, 1)
-
-[node name="PlayerHPBar" type="ProgressBar" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin/PlayerVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 18)
-layout_mode = 2
-max_value = 70.0
-value = 70.0
-show_percentage = false
-
-[node name="PlayerArenaLabel" type="Label" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin/PlayerVBox"]
+[node name="TurnBadge" type="PanelContainer" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Player
-HP: 70/70 | Block: 0"
-horizontal_alignment = 1
 
-[node name="EnemiesContainer" type="HBoxContainer" parent="MainMargin/RootVBox/ArenaHBox"]
+[node name="TurnMargin" type="MarginContainer" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox/TurnBadge"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="TurnLabel" type="Label" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox/TurnBadge/TurnMargin"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_constants/separation = 24
-alignment = 1
-
-[node name="HintLabel" type="Label" parent="MainMargin/RootVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
-theme_override_font_sizes/font_size = 18
-text = "Click a card to play it."
-horizontal_alignment = 1
-
-[node name="BottomBar" type="HBoxContainer" parent="MainMargin/RootVBox"]
-custom_minimum_size = Vector2(0, 195)
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="DrawPilePanel" type="PanelContainer" parent="MainMargin/RootVBox/BottomBar"]
-custom_minimum_size = Vector2(115, 0)
-layout_mode = 2
-
-[node name="DrawPileLabel" type="Label" parent="MainMargin/RootVBox/BottomBar/DrawPilePanel"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Draw
-0"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
+theme_override_font_sizes/font_size = 15
+text = "TURN 1 · PLAYER TURN"
 vertical_alignment = 1
 
-[node name="HandScroll" type="ScrollContainer" parent="MainMargin/RootVBox/BottomBar"]
+[node name="HPLabel" type="Label" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.42, 0.44, 1)
+theme_override_font_sizes/font_size = 16
+text = "♥ 70 / 70"
+
+[node name="GoldLabel" type="Label" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.72, 0.36, 1)
+theme_override_font_sizes/font_size = 16
+text = "◈ 50g"
+
+[node name="Divider1" type="ColorRect" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+custom_minimum_size = Vector2(1, 24)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.45, 0.38, 0.25, 0.5)
+
+[node name="RelicsScroll" type="ScrollContainer" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+custom_minimum_size = Vector2(120, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 vertical_scroll_mode = 0
 
-[node name="HandContainer" type="HBoxContainer" parent="MainMargin/RootVBox/BottomBar/HandScroll"]
+[node name="RelicsHBox" type="HBoxContainer" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox/RelicsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="PotionsLabel" type="Label" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.67, 0.62, 1)
+theme_override_font_sizes/font_size = 14
+text = "Potions:"
+
+[node name="PotionsHBox" type="HBoxContainer" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Divider2" type="ColorRect" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+custom_minimum_size = Vector2(1, 24)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.45, 0.38, 0.25, 0.5)
+
+[node name="SpeedButton" type="Button" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 34)
+layout_mode = 2
+tooltip_text = "Cycle combat animation speed (1.0x / 1.5x / 2.0x)"
+text = "Speed: 1.0x"
+
+[node name="DeckButton" type="Button" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(98, 34)
+layout_mode = 2
+tooltip_text = "Inspect, Upgrade, Duplicate or Remove cards [D]"
+text = "Deck (10)"
+
+[node name="OathsButton" type="Button" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 34)
+layout_mode = 2
+tooltip_text = "Inspect or bind active Oaths [O]"
+text = "Oaths (0/3)"
+
+[node name="MenuButton" type="Button" parent="MainVBox/TopBannerPanel/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(76, 34)
+layout_mode = 2
+tooltip_text = "Open Pause Menu [Esc]"
+text = "Pause"
+
+[node name="SubHeaderStrip" type="PanelContainer" parent="MainVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="SubMargin" type="MarginContainer" parent="MainVBox/SubHeaderStrip"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 4
+
+[node name="SubHBox" type="HBoxContainer" parent="MainVBox/SubHeaderStrip/SubMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PowersLabel" type="Label" parent="MainVBox/SubHeaderStrip/SubMargin/SubHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.65, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Active Powers: None"
+
+[node name="HintLabel" type="Label" parent="MainVBox/SubHeaderStrip/SubMargin/SubHBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.901961, 0.85098, 0.745098, 0.88)
+theme_override_font_sizes/font_size = 14
+text = "Select a card or drag it onto the battlefield."
+horizontal_alignment = 2
+
+[node name="BattlefieldStage" type="MarginContainer" parent="MainVBox"]
+layout_mode = 2
 size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
+
+[node name="ArenaHBox" type="HBoxContainer" parent="MainVBox/BattlefieldStage"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PlayerColumn" type="VBoxContainer" parent="MainVBox/BattlefieldStage/ArenaHBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="PlayerStageCard" type="PanelContainer" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(236, 310)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PlayerMargin" type="MarginContainer" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="PlayerVBox" type="VBoxContainer" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="PlayerTag" type="Label" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
+theme_override_font_sizes/font_size = 13
+text = "THE OATHSWORN"
+horizontal_alignment = 1
+
+[node name="PlayerPortraitFrame" type="PanelContainer" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 152)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="PlayerFigureControl" type="Control" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/PlayerPortraitFrame"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CloakBody" type="ColorRect" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/PlayerPortraitFrame/PlayerFigureControl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -28.0
+offset_top = -92.0
+offset_right = 28.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.18, 0.14, 0.22, 1)
+
+[node name="CloakTrim" type="ColorRect" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/PlayerPortraitFrame/PlayerFigureControl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_top = -86.0
+offset_right = 6.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.54902, 0.113725, 0.168627, 0.9)
+
+[node name="HoodHead" type="ColorRect" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/PlayerPortraitFrame/PlayerFigureControl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -126.0
+offset_right = 16.0
+offset_bottom = -92.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.14, 0.11, 0.18, 1)
+
+[node name="OathEyeLeft" type="ColorRect" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/PlayerPortraitFrame/PlayerFigureControl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -7.0
+offset_top = -112.0
+offset_right = -2.0
+offset_bottom = -108.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.784314, 0.643137, 0.364706, 1)
+
+[node name="OathEyeRight" type="ColorRect" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/PlayerPortraitFrame/PlayerFigureControl"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -112.0
+offset_right = 7.0
+offset_bottom = -108.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.784314, 0.643137, 0.364706, 1)
+
+[node name="HPGroup" type="Control" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox"]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PlayerTrailBar" type="ProgressBar" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/HPGroup"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 70.0
+value = 70.0
+show_percentage = false
+
+[node name="PlayerHPBar" type="ProgressBar" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/HPGroup"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 70.0
+value = 70.0
+show_percentage = false
+
+[node name="PlayerArenaHPLabel" type="Label" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/HPGroup"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 13
+text = "70 / 70"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BlockRow" type="HBoxContainer" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="PlayerBlockBadge" type="PanelContainer" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/BlockRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(86, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BlockLabel" type="Label" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox/BlockRow/PlayerBlockBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "⛨ 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlayerStatusLabel" type="Label" parent="MainVBox/BattlefieldStage/ArenaHBox/PlayerColumn/PlayerStageCard/PlayerMargin/PlayerVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.68, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "Statuses: None"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ArenaSpacer" type="Control" parent="MainVBox/BattlefieldStage/ArenaHBox"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.2
+mouse_filter = 2
+
+[node name="EnemiesContainer" type="HBoxContainer" parent="MainVBox/BattlefieldStage/ArenaHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BottomDockPanel" type="PanelContainer" parent="MainVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 268)
+layout_mode = 2
+
+[node name="DockMargin" type="MarginContainer" parent="MainVBox/BottomDockPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="DockHBox" type="HBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LeftResources" type="VBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox"]
+custom_minimum_size = Vector2(182, 0)
+layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="RightPilesVBox" type="VBoxContainer" parent="MainMargin/RootVBox/BottomBar"]
-custom_minimum_size = Vector2(160, 0)
+[node name="OrbAndOathRow" type="HBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="PilesRow" type="HBoxContainer" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox"]
+[node name="EnergyOrbPanel" type="PanelContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 82)
 layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_orb")
 
-[node name="DiscardPanel" type="PanelContainer" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow"]
+[node name="EnergyVBox" type="VBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow/EnergyOrbPanel"]
 layout_mode = 2
-size_flags_horizontal = 3
+alignment = 1
 
-[node name="DiscardPileLabel" type="Label" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow/DiscardPanel"]
+[node name="EnergyLabel" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow/EnergyOrbPanel/EnergyVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.96, 0.9, 0.78, 1)
+theme_override_font_sizes/font_size = 24
+text = "3 / 3"
+horizontal_alignment = 1
+
+[node name="EnergyTag" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow/EnergyOrbPanel/EnergyVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
+theme_override_font_sizes/font_size = 10
+text = "ENERGY"
+horizontal_alignment = 1
+
+[node name="OathGaugeVBox" type="VBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="OathTitle" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow/OathGaugeVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.62, 0.92, 1)
+theme_override_font_sizes/font_size = 11
+text = "OATH CHARGES"
+horizontal_alignment = 1
+
+[node name="OathPipsHBox" type="GridContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow/OathGaugeVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 2
+columns = 5
+
+[node name="OathLabel" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/OrbAndOathRow/OathGaugeVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.76, 0.98, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 / 5"
+horizontal_alignment = 1
+
+[node name="DrawPileBadge" type="PanelContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="DrawPileLabel" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/LeftResources/DrawPileBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Draw: 5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HandArea" type="Control" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="RightControls" type="VBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox"]
+custom_minimum_size = Vector2(182, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="EndTurnButton" type="Button" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/RightControls"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(174, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "End your turn [E]"
+theme_override_font_sizes/font_size = 18
+text = "END TURN"
+
+[node name="PilesRightRow" type="HBoxContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/RightControls"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="DiscardPileBadge" type="PanelContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/RightControls/PilesRightRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 48)
+layout_mode = 2
+
+[node name="DiscardPileLabel" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/RightControls/PilesRightRow/DiscardPileBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
 text = "Discard
 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ExhaustPanel" type="PanelContainer" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow"]
+[node name="ExhaustPileBadge" type="PanelContainer" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/RightControls/PilesRightRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 48)
 layout_mode = 2
-size_flags_horizontal = 3
 
-[node name="ExhaustPileLabel" type="Label" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow/ExhaustPanel"]
+[node name="ExhaustPileLabel" type="Label" parent="MainVBox/BottomDockPanel/DockMargin/DockHBox/RightControls/PilesRightRow/ExhaustPileBadge"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 13
 text = "Exhaust
 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EndTurnButton" type="Button" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox"]
+[node name="FXLayer" type="Control" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 56)
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "End Turn"
+z_index = 80
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="OutcomeOverlay" type="CenterContainer" parent="."]
+[node name="TargetingLine" type="Line2D" parent="FXLayer"]
 unique_name_in_owner = true
 visible = false
+width = 4.0
+default_color = Color(0.784314, 0.643137, 0.364706, 0.92)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="TargetingArrow" type="Polygon2D" parent="FXLayer"]
+unique_name_in_owner = true
+visible = false
+color = Color(0.86, 0.24, 0.3, 0.96)
+polygon = PackedVector2Array(16, 0, -10, -9, -6, 0, -10, 9)
+
+[node name="OutcomeOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 120
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.02, 0.035, 0.84)
+
+[node name="Center" type="CenterContainer" parent="OutcomeOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -291,77 +685,100 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="OutcomePanel" type="PanelContainer" parent="OutcomeOverlay"]
-custom_minimum_size = Vector2(680, 360)
+[node name="OutcomePanel" type="PanelContainer" parent="OutcomeOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(680, 420)
 layout_mode = 2
 
-[node name="OutcomeMargin" type="MarginContainer" parent="OutcomeOverlay/OutcomePanel"]
+[node name="OutcomeMargin" type="MarginContainer" parent="OutcomeOverlay/Center/OutcomePanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 26
 
-[node name="OutcomeVBox" type="VBoxContainer" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin"]
+[node name="OutcomeVBox" type="VBoxContainer" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin"]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="OutcomeTitleLabel" type="Label" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+[node name="OutcomeTitleLabel" type="Label" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
 theme_override_font_sizes/font_size = 38
 text = "VICTORY"
 horizontal_alignment = 1
 
-[node name="OutcomeDetailsLabel" type="Label" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+[node name="OutcomeRule" type="ColorRect" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.54902, 0.45098, 0.258824, 0.6)
+
+[node name="OutcomeDetailsLabel" type="Label" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Encounter cleared."
+theme_override_font_sizes/font_size = 16
+text = "Encounter Cleared"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="RewardSection" type="VBoxContainer" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="RewardPromptLabel" type="Label" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Choose 1 Card Reward or Skip:"
-horizontal_alignment = 1
-
-[node name="RewardCardsHBox" type="HBoxContainer" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+[node name="RewardSection" type="VBoxContainer" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="SkipRewardButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+[node name="RewardPromptLabel" type="Label" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
+theme_override_font_sizes/font_size = 16
+text = "CHOOSE AN OATHBOUND CARD"
+horizontal_alignment = 1
+
+[node name="RewardCardsHBox" type="HBoxContainer" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 38)
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="SkipRewardButton" type="Button" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox/RewardSection"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Skip Reward"
+text = "Skip Card Reward"
 
-[node name="NextEncounterButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+[node name="OutcomeActions" type="HBoxContainer" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox"]
 layout_mode = 2
-text = "Next Test Encounter"
+theme_override_constants/separation = 16
+alignment = 1
 
-[node name="ReturnMenuButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+[node name="NextEncounterButton" type="Button" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox/OutcomeActions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+text = "Proceed"
+
+[node name="ReturnMenuButton" type="Button" parent="OutcomeOverlay/Center/OutcomePanel/OutcomeMargin/OutcomeVBox/OutcomeActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 44)
 layout_mode = 2
 text = "Return to Main Menu"
 
-[node name="DeckModalOverlay" type="CenterContainer" parent="."]
+[node name="DeckModalOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 130
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.02, 0.035, 0.84)
+
+[node name="Center" type="CenterContainer" parent="DeckModalOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -369,48 +786,65 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DeckPanel" type="PanelContainer" parent="DeckModalOverlay"]
-custom_minimum_size = Vector2(780, 560)
+[node name="DeckPanel" type="PanelContainer" parent="DeckModalOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(820, 560)
 layout_mode = 2
 
-[node name="DeckMargin" type="MarginContainer" parent="DeckModalOverlay/DeckPanel"]
+[node name="DeckMargin" type="MarginContainer" parent="DeckModalOverlay/Center/DeckPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 20
 
-[node name="DeckVBox" type="VBoxContainer" parent="DeckModalOverlay/DeckPanel/DeckMargin"]
+[node name="DeckVBox" type="VBoxContainer" parent="DeckModalOverlay/Center/DeckPanel/DeckMargin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="DeckTitleLabel" type="Label" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox"]
+[node name="DeckTitleLabel" type="Label" parent="DeckModalOverlay/Center/DeckPanel/DeckMargin/DeckVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "Master Deck (10)"
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
+theme_override_font_sizes/font_size = 24
+text = "Master Deck"
 horizontal_alignment = 1
 
-[node name="DeckScroll" type="ScrollContainer" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox"]
+[node name="DeckRule" type="ColorRect" parent="DeckModalOverlay/Center/DeckPanel/DeckMargin/DeckVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.54902, 0.45098, 0.258824, 0.5)
+
+[node name="DeckScroll" type="ScrollContainer" parent="DeckModalOverlay/Center/DeckPanel/DeckMargin/DeckVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="DeckListVBox" type="VBoxContainer" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox/DeckScroll"]
+[node name="DeckListVBox" type="VBoxContainer" parent="DeckModalOverlay/Center/DeckPanel/DeckMargin/DeckVBox/DeckScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="CloseDeckButton" type="Button" parent="DeckModalOverlay/DeckPanel/DeckMargin/DeckVBox"]
+[node name="CloseDeckButton" type="Button" parent="DeckModalOverlay/Center/DeckPanel/DeckMargin/DeckVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Close"
 
-[node name="OathsModalOverlay" type="CenterContainer" parent="."]
+[node name="OathsModalOverlay" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
+z_index = 130
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.02, 0.035, 0.84)
+
+[node name="Center" type="CenterContainer" parent="OathsModalOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -418,35 +852,42 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="OathsPanel" type="PanelContainer" parent="OathsModalOverlay"]
-custom_minimum_size = Vector2(680, 480)
+[node name="OathsPanel" type="PanelContainer" parent="OathsModalOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(760, 440)
 layout_mode = 2
 
-[node name="OathsMargin" type="MarginContainer" parent="OathsModalOverlay/OathsPanel"]
+[node name="OathsMargin" type="MarginContainer" parent="OathsModalOverlay/Center/OathsPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_bottom = 20
 
-[node name="OathsVBox" type="VBoxContainer" parent="OathsModalOverlay/OathsPanel/OathsMargin"]
+[node name="OathsVBox" type="VBoxContainer" parent="OathsModalOverlay/Center/OathsPanel/OathsMargin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="OathsTitleLabel" type="Label" parent="OathsModalOverlay/OathsPanel/OathsMargin/OathsVBox"]
+[node name="OathsTitleLabel" type="Label" parent="OathsModalOverlay/Center/OathsPanel/OathsMargin/OathsVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "Active Oaths (0 / 3)"
+theme_override_colors/font_color = Color(0.784314, 0.643137, 0.364706, 1)
+theme_override_font_sizes/font_size = 24
+text = "Oaths (0 / 3)"
 horizontal_alignment = 1
 
-[node name="OathsListVBox" type="VBoxContainer" parent="OathsModalOverlay/OathsPanel/OathsMargin/OathsVBox"]
+[node name="OathsRule" type="ColorRect" parent="OathsModalOverlay/Center/OathsPanel/OathsMargin/OathsVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.54902, 0.45098, 0.258824, 0.5)
+
+[node name="OathsListVBox" type="VBoxContainer" parent="OathsModalOverlay/Center/OathsPanel/OathsMargin/OathsVBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="CloseOathsButton" type="Button" parent="OathsModalOverlay/OathsPanel/OathsMargin/OathsVBox"]
+[node name="CloseOathsButton" type="Button" parent="OathsModalOverlay/Center/OathsPanel/OathsMargin/OathsVBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 40)
 layout_mode = 2

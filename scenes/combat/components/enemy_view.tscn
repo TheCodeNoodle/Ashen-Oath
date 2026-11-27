@@ -1,0 +1,188 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/components/enemy_view.gd" id="1_enemyview"]
+
+[node name="EnemyView" type="Control"]
+custom_minimum_size = Vector2(224, 330)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 224.0
+offset_bottom = 330.0
+mouse_default_cursor_shape = 2
+script = ExtResource("1_enemyview")
+
+[node name="FramePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="FramePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="FramePanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="IntentPanel" type="PanelContainer" parent="FramePanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="IntentLabel" type="Label" parent="FramePanel/Margin/VBox/IntentPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "⚔ Attack 7"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PhaseBadge" type="Label" parent="FramePanel/Margin/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.76, 0.38, 1)
+theme_override_font_sizes/font_size = 11
+text = "PHASE 2: UNBOUND HOLLOW"
+horizontal_alignment = 1
+
+[node name="SpriteContainer" type="Control" parent="FramePanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 134)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="PlaceholderBanner" type="PanelContainer" parent="FramePanel/Margin/VBox/SpriteContainer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PlaceholderSigil" type="Label" parent="FramePanel/Margin/VBox/SpriteContainer/PlaceholderBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.68, 0.42, 1)
+theme_override_font_sizes/font_size = 54
+text = "☠"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpriteRect" type="TextureRect" parent="FramePanel/Margin/VBox/SpriteContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="FramePanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Enemy Name"
+horizontal_alignment = 1
+
+[node name="HPGroup" type="Control" parent="FramePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TrailBar" type="ProgressBar" parent="FramePanel/Margin/VBox/HPGroup"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+value = 100.0
+show_percentage = false
+
+[node name="HPBar" type="ProgressBar" parent="FramePanel/Margin/VBox/HPGroup"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+value = 100.0
+show_percentage = false
+
+[node name="HPLabel" type="Label" parent="FramePanel/Margin/VBox/HPGroup"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 13
+text = "35 / 35"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BlockRow" type="HBoxContainer" parent="FramePanel/Margin/VBox"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="BlockBadge" type="PanelContainer" parent="FramePanel/Margin/VBox/BlockRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(68, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BlockLabel" type="Label" parent="FramePanel/Margin/VBox/BlockRow/BlockBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 1.0, 1)
+theme_override_font_sizes/font_size = 13
+text = "⛨ 6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatusLabel" type="Label" parent="FramePanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.72, 0.45, 1)
+theme_override_font_sizes/font_size = 12
+text = " "
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TargetRing" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

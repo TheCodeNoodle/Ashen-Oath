@@ -1,0 +1,169 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/card_view.gd" id="1_cardview"]
+
+[node name="CardView" type="Control"]
+custom_minimum_size = Vector2(176, 246)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 176.0
+offset_bottom = 246.0
+mouse_default_cursor_shape = 2
+script = ExtResource("1_cardview")
+
+[node name="FramePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CardMargin" type="MarginContainer" parent="FramePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="CardVBox" type="VBoxContainer" parent="FramePanel/CardMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="HeaderPanel" type="PanelContainer" parent="FramePanel/CardMargin/CardVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HeaderMargin" type="MarginContainer" parent="FramePanel/CardMargin/CardVBox/HeaderPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_right = 6
+
+[node name="TitleLabel" type="Label" parent="FramePanel/CardMargin/CardVBox/HeaderPanel/HeaderMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Card Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Card Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="ArtFrame" type="PanelContainer" parent="FramePanel/CardMargin/CardVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ArtworkRect" type="TextureRect" parent="FramePanel/CardMargin/CardVBox/ArtFrame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlaceholderGlyph" type="Label" parent="FramePanel/CardMargin/CardVBox/ArtFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "⚔"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TypeLabel" type="Label" parent="FramePanel/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.722, 0.667, 0.561, 1)
+theme_override_font_sizes/font_size = 11
+text = "Attack  ·  Common"
+horizontal_alignment = 1
+
+[node name="DescPanel" type="PanelContainer" parent="FramePanel/CardMargin/CardVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="DescMargin" type="MarginContainer" parent="FramePanel/CardMargin/CardVBox/DescPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 5
+
+[node name="DescLabel" type="RichTextLabel" parent="FramePanel/CardMargin/CardVBox/DescPanel/DescMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.902, 0.851, 0.745, 1)
+theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/bold_font_size = 12
+bbcode_enabled = true
+text = "[center]Deal 6 damage.[/center]"
+fit_content = false
+scroll_active = false
+
+[node name="EnergySeal" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 26.0
+offset_bottom = 26.0
+mouse_filter = 2
+
+[node name="EnergyLabel" type="Label" parent="EnergySeal"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OathCostBadge" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(36, 20)
+layout_mode = 0
+offset_left = 134.0
+offset_top = 42.0
+offset_right = 170.0
+offset_bottom = 62.0
+mouse_filter = 2
+
+[node name="OathCostLabel" type="Label" parent="OathCostBadge"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.72, 1.0, 1)
+theme_override_font_sizes/font_size = 11
+text = "2 O"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DimOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.04, 0.03, 0.05, 0.42)
