@@ -32,7 +32,7 @@ func has_scene(scene_key: StringName) -> bool:
 	return ResourceLoader.exists(path)
 
 
-func change_scene(scene_key: StringName, fade_duration: float = 0.2) -> bool:
+func change_scene(scene_key: StringName, fade_duration: float = -1.0) -> bool:
 	if _is_transitioning:
 		push_warning("SceneManager: Transition already in progress; ignoring request for '%s'." % scene_key)
 		return false
@@ -46,7 +46,11 @@ func change_scene(scene_key: StringName, fade_duration: float = 0.2) -> bool:
 		push_error("SceneManager: Scene file does not exist at '%s'." % path)
 		return false
 
-	_transition_to_scene(scene_key, path, fade_duration)
+	var effective_fade: float = fade_duration
+	if effective_fade < 0.0:
+		effective_fade = SettingsManager.get_transition_duration(0.2) if Engine.get_main_loop() != null else 0.2
+
+	_transition_to_scene(scene_key, path, effective_fade)
 	return true
 
 

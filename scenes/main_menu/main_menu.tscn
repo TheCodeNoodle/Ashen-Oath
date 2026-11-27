@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://6pxxtkr8t7vk"]
+[gd_scene load_steps=3 format=3 uid="uid://6pxxtkr8t7vk"]
 
 [ext_resource type="Script" uid="uid://c7oy85ipo1f1i" path="res://scenes/main_menu/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_modal.tscn" id="2_settings"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -29,19 +30,19 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="MenuPanel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(520, 420)
+custom_minimum_size = Vector2(540, 520)
 layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/MenuPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 40
+theme_override_constants/margin_top = 34
 theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_bottom = 34
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/MenuPanel/MarginContainer"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
@@ -58,34 +59,42 @@ text = "Dark Fantasy Roguelike Deckbuilder"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
 [node name="NewRunButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../QuitButton")
-focus_neighbor_bottom = NodePath("../ContinueButton")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "New Run"
 
 [node name="ContinueButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../NewRunButton")
-focus_neighbor_bottom = NodePath("../QuitButton")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "Continue"
+
+[node name="UnlocksButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Unlocks & Stats"
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Settings"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-focus_neighbor_top = NodePath("../ContinueButton")
-focus_neighbor_bottom = NodePath("../NewRunButton")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "Quit"
 
 [node name="StatusLabel" type="Label" parent="CenterContainer/MenuPanel/MarginContainer/VBoxContainer"]
@@ -96,3 +105,107 @@ theme_override_font_sizes/font_size = 15
 text = "Ready."
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="OverwriteConfirmOverlay" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmPanel" type="PanelContainer" parent="OverwriteConfirmOverlay"]
+custom_minimum_size = Vector2(460, 220)
+layout_mode = 2
+
+[node name="ConfirmMargin" type="MarginContainer" parent="OverwriteConfirmOverlay/ConfirmPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="ConfirmVBox" type="VBoxContainer" parent="OverwriteConfirmOverlay/ConfirmPanel/ConfirmMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmLabel" type="Label" parent="OverwriteConfirmOverlay/ConfirmPanel/ConfirmMargin/ConfirmVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Abandon your existing saved run and start a new one?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ConfirmRow" type="HBoxContainer" parent="OverwriteConfirmOverlay/ConfirmPanel/ConfirmMargin/ConfirmVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmOverwriteButton" type="Button" parent="OverwriteConfirmOverlay/ConfirmPanel/ConfirmMargin/ConfirmVBox/ConfirmRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 42)
+layout_mode = 2
+text = "Start New Run"
+
+[node name="CancelOverwriteButton" type="Button" parent="OverwriteConfirmOverlay/ConfirmPanel/ConfirmMargin/ConfirmVBox/ConfirmRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 42)
+layout_mode = 2
+text = "Cancel"
+
+[node name="UnlocksOverlay" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="UnlocksPanel" type="PanelContainer" parent="UnlocksOverlay"]
+custom_minimum_size = Vector2(640, 480)
+layout_mode = 2
+
+[node name="UnlocksMargin" type="MarginContainer" parent="UnlocksOverlay/UnlocksPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="UnlocksVBox" type="VBoxContainer" parent="UnlocksOverlay/UnlocksPanel/UnlocksMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UnlocksTitle" type="Label" parent="UnlocksOverlay/UnlocksPanel/UnlocksMargin/UnlocksVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Unlocks & Lifetime Stats"
+horizontal_alignment = 1
+
+[node name="UnlocksScroll" type="ScrollContainer" parent="UnlocksOverlay/UnlocksPanel/UnlocksMargin/UnlocksVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="UnlocksBodyLabel" type="Label" parent="UnlocksOverlay/UnlocksPanel/UnlocksMargin/UnlocksVBox/UnlocksScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 2
+
+[node name="CloseUnlocksButton" type="Button" parent="UnlocksOverlay/UnlocksPanel/UnlocksMargin/UnlocksVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"
+
+[node name="SettingsModal" parent="." instance=ExtResource("2_settings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

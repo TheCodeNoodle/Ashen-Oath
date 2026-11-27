@@ -47,21 +47,41 @@ func _refresh_hud() -> void:
 	gold_label.text = "Gold: %d" % GameState.gold
 
 	var relic_names: Array[String] = []
+	var relic_tips: Array[String] = []
 	for r in GameState.relics:
 		if r != null:
 			relic_names.append(r.relic_name)
+			relic_tips.append(TooltipHelper.build_relic_tooltip(r))
+	relics_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	relics_label.text = "Relics: None" if relic_names.is_empty() else "Relics: %s" % ", ".join(relic_names)
+	relics_label.tooltip_text = "No Relics equipped." if relic_tips.is_empty() else "\n\n".join(relic_tips)
 
 	var oath_names: Array[String] = []
+	var oath_tips: Array[String] = []
 	for o in GameState.active_oaths:
 		if o != null:
 			oath_names.append(o.oath_name)
+			oath_tips.append(TooltipHelper.build_oath_tooltip(o))
+	oaths_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	oaths_label.text = (
 		"Oaths (%d/%d): None" % [0, GameState.MAX_OATHS]
 		if oath_names.is_empty()
 		else "Oaths (%d/%d): %s" % [oath_names.size(), GameState.MAX_OATHS, ", ".join(oath_names)]
 	)
+	oaths_label.tooltip_text = "No active Oaths." if oath_tips.is_empty() else "\n\n".join(oath_tips)
 	deck_button.text = "Deck (%d)" % GameState.master_deck.size()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and deck_modal.visible:
+		deck_modal.visible = false
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_D:
+		if deck_modal.visible:
+			deck_modal.visible = false
+		else:
+			_open_deck_modal()
+		get_viewport().set_input_as_handled()
 
 
 func _render_map() -> void:
@@ -206,7 +226,9 @@ func _open_deck_modal() -> void:
 	deck_title_label.text = "Master Deck (%d cards)" % GameState.master_deck.size()
 	for card in GameState.master_deck:
 		var lbl := Label.new()
+		lbl.mouse_filter = Control.MOUSE_FILTER_PASS
 		lbl.text = "[%d E] %s — %s" % [card.cost, card.card_name, card.description]
+		lbl.tooltip_text = TooltipHelper.build_card_tooltip(card)
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		deck_list_vbox.add_child(lbl)
 

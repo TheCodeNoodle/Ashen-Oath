@@ -85,6 +85,7 @@ func _refresh_shop_ui() -> void:
 			"SOLD" if sold
 			else "[%d E] %s\n%s\n\nPrice: %dg" % [card.cost, card.card_name, card.description, price]
 		)
+		btn.tooltip_text = "" if sold else TooltipHelper.build_card_tooltip(card)
 		btn.disabled = sold or GameState.gold < price
 		btn.pressed.connect(_buy_card.bind(i))
 		cards_hbox.add_child(btn)
@@ -104,6 +105,7 @@ func _refresh_shop_ui() -> void:
 			"SOLD" if sold
 			else "%s\n%s\nPrice: %dg" % [relic.relic_name, relic.description, price]
 		)
+		btn.tooltip_text = "" if sold else TooltipHelper.build_relic_tooltip(relic)
 		btn.disabled = sold or GameState.gold < price
 		btn.pressed.connect(_buy_relic.bind(i))
 		relics_hbox.add_child(btn)

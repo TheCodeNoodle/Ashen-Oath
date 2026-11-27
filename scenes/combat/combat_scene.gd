@@ -28,6 +28,7 @@ const OATH_PATHS: Array[String] = [
 @onready var oaths_button: Button = %OathsButton
 @onready var menu_button: Button = %MenuButton
 @onready var potions_hbox: HBoxContainer = %PotionsHBox
+@onready var speed_button: Button = %SpeedButton
 @onready var powers_label: Label = %PowersLabel
 
 @onready var player_hp_bar: ProgressBar = %PlayerHPBar
@@ -83,16 +84,43 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if deck_modal_overlay.visible:
 			deck_modal_overlay.visible = false
+			get_viewport().set_input_as_handled()
 		elif oaths_modal_overlay.visible:
 			oaths_modal_overlay.visible = false
-		else:
+			get_viewport().set_input_as_handled()
+		elif _selected_hand_index != -1 or _selected_potion_index != -1:
 			_clear_card_selection()
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		_clear_card_selection()
+		if _selected_hand_index != -1 or _selected_potion_index != -1:
+			_clear_card_selection()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if deck_modal_overlay.visible or oaths_modal_overlay.visible or outcome_overlay.visible:
+			return
+		match event.keycode:
+			KEY_E:
+				if combat_manager.state == GameEnums.CombatState.PLAYER_TURN:
+					_on_end_turn_pressed()
+					get_viewport().set_input_as_handled()
+			KEY_D:
+				_open_deck_modal()
+				get_viewport().set_input_as_handled()
+			KEY_O:
+				_open_oaths_modal()
+				get_viewport().set_input_as_handled()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0:
+				if combat_manager.state == GameEnums.CombatState.PLAYER_TURN:
+					var idx: int = 9 if event.keycode == KEY_0 else (event.keycode - KEY_1)
+					if idx < combat_manager.hand.size():
+						_on_hand_card_pressed(idx)
+						get_viewport().set_input_as_handled()
 
 
 func _connect_signals() -> void:
-	menu_button.pressed.connect(_on_return_menu_pressed)
+	menu_button.pressed.connect(func() -> void: PauseManager.pause_game())
+	speed_button.pressed.connect(_on_speed_button_pressed)
+	SettingsManager.settings_changed.connect(_refresh_speed_button)
 	deck_button.pressed.connect(_open_deck_modal)
 	oaths_button.pressed.connect(_open_oaths_modal)
 	close_deck_button.pressed.connect(func() -> void: deck_modal_overlay.visible = false)
@@ -176,7 +204,17 @@ func _refresh_top_hud() -> void:
 	_on_oaths_updated()
 	_refresh_relics_label()
 	_refresh_potions_ui()
+	_refresh_speed_button()
 	_on_powers_changed(combat_manager.active_powers)
+
+
+func _refresh_speed_button() -> void:
+	speed_button.text = "Speed: %.1fx" % SettingsManager.combat_speed
+
+
+func _on_speed_button_pressed() -> void:
+	SettingsManager.cycle_combat_speed()
+	_refresh_speed_button()
 
 
 func _on_powers_changed(powers: Array[Dictionary]) -> void:
@@ -255,14 +293,19 @@ func _on_oaths_updated() -> void:
 
 
 func _refresh_relics_label() -> void:
+	relics_label.mouse_filter = Control.MOUSE_FILTER_PASS
 	if GameState.relics.is_empty():
 		relics_label.text = "Relics: None"
+		relics_label.tooltip_text = "No Relics equipped."
 		return
 	var names: Array[String] = []
+	var tips: Array[String] = []
 	for relic in GameState.relics:
 		if relic != null:
 			names.append(relic.relic_name)
+			tips.append(TooltipHelper.build_relic_tooltip(relic))
 	relics_label.text = "Relics: %s" % ", ".join(names)
+	relics_label.tooltip_text = "\n\n".join(tips)
 
 
 func _on_player_hp_changed(current_hp: int, max_hp: int) -> void:
@@ -350,6 +393,7 @@ func _on_combat_ended(victory: bool) -> void:
 
 	outcome_overlay.visible = true
 	if victory:
+		SteamManager.unlock_achievement("ACH_FIRST_BLOOD")
 		var is_map_run: bool = not GameState.map_state.is_empty()
 		var node_type: int = GameState.current_node_type if is_map_run else GameEnums.MapNodeType.NORMAL_COMBAT
 		var gold_gain: int = RunContentHelper.get_combat_gold_reward(node_type)
@@ -430,6 +474,7 @@ func _show_card_rewards(rarity_weights: Dictionary = CardRewardGenerator.DEFAULT
 			card.card_name,
 			card.description,
 		]
+		btn.tooltip_text = TooltipHelper.build_card_tooltip(card)
 		btn.pressed.connect(_on_reward_card_picked.bind(i))
 		reward_cards_hbox.add_child(btn)
 
@@ -720,6 +765,7 @@ func _rebuild_hand_ui() -> void:
 		var selected_prefix: String = "> SELECTED <\n" if selected else ""
 
 		btn.text = "%s%s\n%s\n\n%s%s" % [selected_prefix, cost_text, card.card_name, card.description, kw_line]
+		btn.tooltip_text = TooltipHelper.build_card_tooltip(card)
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 		if selected:

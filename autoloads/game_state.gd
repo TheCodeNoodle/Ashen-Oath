@@ -363,32 +363,39 @@ func from_save_dict(
 	if data.is_empty():
 		return false
 
+	if not data.has("max_hp") or not data.has("current_hp"):
+		return false
+
 	in_run = bool(data.get("in_run", false))
 	run_victory = bool(data.get("run_victory", false))
 	run_seed = int(data.get("run_seed", 0))
-	current_act = int(data.get("current_act", 1))
-	current_floor = int(data.get("current_floor", 0))
+	current_act = clampi(int(data.get("current_act", 1)), 1, MAX_ACTS)
+	current_floor = maxi(0, int(data.get("current_floor", 0)))
 	active_oath_id = StringName(str(data.get("active_oath_id", "none")))
 	current_node_type = int(data.get("current_node_type", GameEnums.MapNodeType.NORMAL_COMBAT))
 	node_resolved = bool(data.get("node_resolved", true))
 
 	max_hp = maxi(1, int(data.get("max_hp", DEFAULT_MAX_HP)))
 	current_hp = clampi(int(data.get("current_hp", max_hp)), 0, max_hp)
+	if not in_run or current_hp <= 0:
+		return false
+
 	gold = maxi(0, int(data.get("gold", DEFAULT_STARTING_GOLD)))
 	base_energy = maxi(1, int(data.get("base_energy", DEFAULT_BASE_ENERGY)))
 	max_oath_charges = maxi(1, int(data.get("max_oath_charges", DEFAULT_MAX_OATH_CHARGES)))
 	oath_charges = clampi(int(data.get("oath_charges", 0)), 0, max_oath_charges)
 
 	master_deck.clear()
-	if data.has("deck_entries"):
-		for raw_entry in data.get("deck_entries", []):
+	var raw_deck_entries: Variant = data.get("deck_entries", null)
+	if raw_deck_entries is Array:
+		for raw_entry in raw_deck_entries:
 			if raw_entry is Dictionary:
 				var card_id := StringName(str(raw_entry.get("id", "")))
 				var base_card: CardData = card_lookup.call(card_id)
 				if base_card != null:
 					var copy: CardData = base_card.create_upgraded_copy() if bool(raw_entry.get("upgraded", false)) else (base_card.duplicate(true) as CardData)
 					master_deck.append(copy)
-	else:
+	elif data.get("deck_ids", null) is Array:
 		for raw_id in data.get("deck_ids", []):
 			var card: CardData = card_lookup.call(StringName(str(raw_id)))
 			if card != null:
@@ -397,29 +404,36 @@ func from_save_dict(
 				push_warning("GameState: Unknown card ID in save data: %s" % str(raw_id))
 
 	relics.clear()
-	for raw_id in data.get("relic_ids", []):
-		var relic: RelicData = relic_lookup.call(StringName(str(raw_id)))
-		if relic != null:
-			relics.append(relic)
-		else:
-			push_warning("GameState: Unknown relic ID in save data: %s" % str(raw_id))
+	var raw_relic_ids: Variant = data.get("relic_ids", [])
+	if raw_relic_ids is Array:
+		for raw_id in raw_relic_ids:
+			var relic: RelicData = relic_lookup.call(StringName(str(raw_id)))
+			if relic != null:
+				relics.append(relic)
+			else:
+				push_warning("GameState: Unknown relic ID in save data: %s" % str(raw_id))
 
 	active_oaths.clear()
-	if oath_lookup.is_valid():
-		for raw_id in data.get("oath_ids", []):
+	var raw_oath_ids: Variant = data.get("oath_ids", [])
+	if oath_lookup.is_valid() and raw_oath_ids is Array:
+		for raw_id in raw_oath_ids:
 			var oath: OathData = oath_lookup.call(StringName(str(raw_id)))
 			if oath != null and active_oaths.size() < MAX_OATHS:
 				active_oaths.append(oath)
 
 	potions.clear()
-	if potion_lookup.is_valid():
-		for raw_id in data.get("potion_ids", []):
+	var raw_potion_ids: Variant = data.get("potion_ids", [])
+	if potion_lookup.is_valid() and raw_potion_ids is Array:
+		for raw_id in raw_potion_ids:
 			var potion: PotionData = potion_lookup.call(StringName(str(raw_id)))
 			if potion != null and potions.size() < MAX_POTIONS:
 				potions.append(potion)
 
 	var saved_map: Variant = data.get("map_state", {})
-	map_state = saved_map.duplicate(true) if saved_map is Dictionary else {}
+	if saved_map is Dictionary and (saved_map.is_empty() or saved_map.get("nodes", null) is Dictionary):
+		map_state = saved_map.duplicate(true)
+	else:
+		map_state = {}
 
 	hp_changed.emit(current_hp, max_hp)
 	gold_changed.emit(gold)

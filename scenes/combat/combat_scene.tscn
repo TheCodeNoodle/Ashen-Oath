@@ -116,7 +116,7 @@ text = "Oaths (0/3)"
 [node name="MenuButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Main Menu"
+text = "Pause (Esc)"
 
 [node name="UtilityBar" type="HBoxContainer" parent="MainMargin/RootVBox"]
 layout_mode = 2
@@ -131,6 +131,11 @@ text = "Potions (0/3):"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
+
+[node name="SpeedButton" type="Button" parent="MainMargin/RootVBox/UtilityBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Speed: 1.0x"
 
 [node name="PowersLabel" type="Label" parent="MainMargin/RootVBox/UtilityBar"]
 unique_name_in_owner = true
