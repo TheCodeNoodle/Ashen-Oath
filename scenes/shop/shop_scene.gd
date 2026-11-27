@@ -146,6 +146,7 @@ func _buy_card(index: int) -> void:
 	var card: CardData = item["card"] as CardData
 	GameState.modify_gold(-price)
 	GameState.add_card_to_deck(card)
+	AudioManager.play_sfx(&"gold_collect")
 	item["sold"] = true
 	feedback_label.text = "Purchased %s for %dg." % [card.card_name, price]
 	_refresh_shop_ui()
@@ -159,6 +160,8 @@ func _buy_relic(index: int) -> void:
 	var relic: RelicData = item["relic"] as RelicData
 	GameState.modify_gold(-price)
 	GameState.add_relic(relic)
+	AudioManager.play_sfx(&"gold_collect")
+	AudioManager.play_sfx(&"relic_activate")
 	item["sold"] = true
 	feedback_label.text = "Purchased %s for %dg." % [relic.relic_name, price]
 	_refresh_shop_ui()
@@ -172,6 +175,7 @@ func _buy_potion(index: int) -> void:
 	var potion: PotionData = item["potion"] as PotionData
 	GameState.modify_gold(-price)
 	GameState.add_potion(potion)
+	AudioManager.play_sfx(&"gold_collect")
 	item["sold"] = true
 	feedback_label.text = "Purchased %s for %dg." % [potion.potion_name, price]
 	_refresh_shop_ui()

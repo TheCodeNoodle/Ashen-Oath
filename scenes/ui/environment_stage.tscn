@@ -1,0 +1,374 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/environment_stage.gd" id="1_env"]
+
+[sub_resource type="Gradient" id="Gradient_candle"]
+offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
+colors = PackedColorArray(0.78, 0.52, 0.22, 0.24, 0.48, 0.16, 0.12, 0.14, 0.12, 0.06, 0.06, 0.04, 0.03, 0.02, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_candle"]
+gradient = SubResource("Gradient_candle")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.95, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_fog"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.28, 0.26, 0.25, 0, 0.26, 0.24, 0.22, 0.08, 0.22, 0.20, 0.19, 0.05, 0.15, 0.14, 0.14, 0)
+
+[sub_resource type="Gradient" id="Gradient_rain"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.45, 0.48, 0.50, 0, 0.45, 0.48, 0.50, 0.22, 0.35, 0.38, 0.40, 0)
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.25, 0.8, 1)
+colors = PackedColorArray(0.18, 0.16, 0.15, 0, 0.20, 0.18, 0.17, 0.14, 0.12, 0.11, 0.11, 0.06, 0.06, 0.05, 0.05, 0)
+
+[sub_resource type="Gradient" id="Gradient_embers"]
+offsets = PackedFloat32Array(0, 0.2, 0.75, 1)
+colors = PackedColorArray(0.78, 0.56, 0.26, 0, 0.85, 0.46, 0.20, 0.75, 0.55, 0.14, 0.12, 0.45, 0.05, 0.03, 0.03, 0)
+
+[sub_resource type="Gradient" id="Gradient_vignette"]
+offsets = PackedFloat32Array(0, 0.62, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0.02, 0.015, 0.02, 0.32, 0.01, 0.008, 0.012, 0.82)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
+gradient = SubResource("Gradient_vignette")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[node name="EnvironmentStage" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_env")
+
+[node name="SkyVoid" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.031, 0.027, 0.035, 1)
+
+[node name="FarLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FarArtRect" type="TextureRect" parent="FarLayer"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="GothicArches" type="Control" parent="FarLayer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ArchPillarLeft" type="ColorRect" parent="FarLayer/GothicArches"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = 80.0
+offset_right = 212.0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.062, 0.055, 0.066, 0.9)
+
+[node name="ArchPillarMid" type="ColorRect" parent="FarLayer/GothicArches"]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -38.0
+offset_top = 60.0
+offset_right = 38.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.058, 0.052, 0.062, 0.85)
+
+[node name="ArchPillarRight" type="ColorRect" parent="FarLayer/GothicArches"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = 80.0
+offset_right = -148.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.062, 0.055, 0.066, 0.9)
+
+[node name="VaultLintels" type="ColorRect" parent="FarLayer/GothicArches"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 64.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.055, 0.048, 0.058, 0.92)
+
+[node name="MidLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MidArtRect" type="TextureRect" parent="MidLayer"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BloodBannerLeft" type="ColorRect" parent="MidLayer"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 250.0
+offset_top = 110.0
+offset_right = 294.0
+offset_bottom = 390.0
+mouse_filter = 2
+color = Color(0.24, 0.055, 0.068, 0.65)
+
+[node name="BannerTrimLeft" type="ColorRect" parent="MidLayer/BloodBannerLeft"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -10.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.56, 0.44, 0.22, 0.72)
+
+[node name="BloodBannerRight" type="ColorRect" parent="MidLayer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -310.0
+offset_top = 110.0
+offset_right = -266.0
+offset_bottom = 390.0
+grow_horizontal = 0
+mouse_filter = 2
+color = Color(0.24, 0.055, 0.068, 0.65)
+
+[node name="BannerTrimRight" type="ColorRect" parent="MidLayer/BloodBannerRight"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -10.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.56, 0.44, 0.22, 0.72)
+
+[node name="StoneHorizon" type="ColorRect" parent="MidLayer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -470.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.055, 0.047, 0.055, 1)
+
+[node name="HorizonStoneTrim" type="ColorRect" parent="MidLayer/StoneHorizon"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 2.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.26, 0.22, 0.20, 0.55)
+
+[node name="NearLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="NearArtRect" type="TextureRect" parent="NearLayer"]
+unique_name_in_owner = true
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CandleGlowLeft" type="TextureRect" parent="NearLayer"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 90.0
+offset_top = 180.0
+offset_right = 650.0
+offset_bottom = 740.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_candle")
+expand_mode = 1
+
+[node name="CandleGlowRight" type="TextureRect" parent="NearLayer"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -660.0
+offset_top = 180.0
+offset_right = -100.0
+offset_bottom = 740.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_candle")
+expand_mode = 1
+
+[node name="FogParticles" type="CPUParticles2D" parent="NearLayer"]
+unique_name_in_owner = true
+position = Vector2(960, 620)
+amount = 14
+lifetime = 9.0
+preprocess = 4.0
+emission_shape = 3
+emission_rect_extents = Vector2(920, 120)
+direction = Vector2(1, 0)
+spread = 8.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 12.0
+initial_velocity_max = 26.0
+scale_amount_min = 24.0
+scale_amount_max = 46.0
+color_ramp = SubResource("Gradient_fog")
+
+[node name="RainParticles" type="CPUParticles2D" parent="NearLayer"]
+unique_name_in_owner = true
+position = Vector2(960, -20)
+emitting = false
+amount = 36
+lifetime = 1.4
+preprocess = 1.0
+emission_shape = 3
+emission_rect_extents = Vector2(980, 10)
+direction = Vector2(-0.18, 1)
+spread = 4.0
+gravity = Vector2(0, 120)
+initial_velocity_min = 420.0
+initial_velocity_max = 580.0
+scale_amount_min = 1.5
+scale_amount_max = 2.5
+color_ramp = SubResource("Gradient_rain")
+
+[node name="SmokeParticles" type="CPUParticles2D" parent="NearLayer"]
+unique_name_in_owner = true
+position = Vector2(960, 740)
+amount = 12
+lifetime = 7.5
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(720, 40)
+direction = Vector2(0.05, -1)
+spread = 14.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 14.0
+initial_velocity_max = 28.0
+scale_amount_min = 10.0
+scale_amount_max = 22.0
+color_ramp = SubResource("Gradient_smoke")
+
+[node name="EmberParticles" type="CPUParticles2D" parent="NearLayer"]
+unique_name_in_owner = true
+position = Vector2(960, 820)
+amount = 22
+lifetime = 6.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(880, 40)
+direction = Vector2(-0.08, -1)
+spread = 20.0
+gravity = Vector2(0, -10)
+initial_velocity_min = 18.0
+initial_velocity_max = 42.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_embers")
+
+[node name="VignetteRect" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_vignette")
+expand_mode = 1

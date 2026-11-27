@@ -41,6 +41,8 @@ func _on_claim_pressed() -> void:
 	if _relic_reward != null:
 		GameState.add_relic(_relic_reward)
 	GameState.modify_gold(_gold_reward)
+	AudioManager.play_sfx(&"reward_open")
+	AudioManager.play_sfx(&"gold_collect")
 	claim_button.disabled = true
 	GameState.mark_current_node_resolved()
 	SaveManager.save_run()

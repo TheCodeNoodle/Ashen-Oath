@@ -22,6 +22,7 @@ GameState="*res://autoloads/game_state.gd"
 SceneManager="*res://autoloads/scene_manager.gd"
 SaveManager="*res://autoloads/save_manager.gd"
 SettingsManager="*res://autoloads/settings_manager.gd"
+AudioManager="*res://autoloads/audio_manager.gd"
 SteamManager="*res://autoloads/steam_manager.gd"
 PauseManager="*res://autoloads/pause_manager.gd"
 
@@ -30,10 +31,6 @@ PauseManager="*res://autoloads/pause_manager.gd"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
-
-[audio]
-
-buses/default_bus_layout="res://default_bus_layout.tres"
 
 [gui]
 

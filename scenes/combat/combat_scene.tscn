@@ -1,35 +1,20 @@
-[gd_scene load_steps=7 format=3 uid="uid://combat001"]
+[gd_scene load_steps=5 format=3 uid="uid://combat001"]
 
 [ext_resource type="Script" path="res://scenes/combat/combat_scene.gd" id="1_combatui"]
 [ext_resource type="Script" path="res://core/combat_manager.gd" id="2_combatmgr"]
-
-[sub_resource type="Gradient" id="Gradient_arena_glow"]
-offsets = PackedFloat32Array(0, 0.45, 1)
-colors = PackedColorArray(0.32, 0.1, 0.14, 0.28, 0.15, 0.08, 0.12, 0.14, 0.0509804, 0.0431373, 0.0627451, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_arena"]
-gradient = SubResource("Gradient_arena_glow")
-width = 512
-height = 512
-fill = 1
-fill_from = Vector2(0.5, 0.52)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="Gradient" id="Gradient_arena_ember"]
-offsets = PackedFloat32Array(0, 0.25, 0.8, 1)
-colors = PackedColorArray(0.784314, 0.643137, 0.364706, 0, 0.85, 0.62, 0.32, 0.55, 0.54902, 0.113725, 0.168627, 0.35, 0.05, 0.04, 0.06, 0)
+[ext_resource type="PackedScene" path="res://scenes/ui/environment_stage.tscn" id="3_env"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_orb"]
-bg_color = Color(0.28, 0.08, 0.12, 0.96)
+bg_color = Color(0.24, 0.06, 0.08, 0.96)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.784314, 0.643137, 0.364706, 1)
-corner_radius_top_left = 40
-corner_radius_top_right = 40
-corner_radius_bottom_right = 40
-corner_radius_bottom_left = 40
+border_color = Color(0.722, 0.576, 0.290, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="CombatScene" type="Control"]
 layout_mode = 3
@@ -43,72 +28,10 @@ script = ExtResource("1_combatui")
 [node name="CombatManager" type="Node" parent="."]
 script = ExtResource("2_combatmgr")
 
-[node name="ArenaBackdrop" type="Control" parent="."]
+[node name="EnvironmentStage" parent="." instance=ExtResource("3_env")]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="SkyVoid" type="ColorRect" parent="ArenaBackdrop"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0509804, 0.0431373, 0.0627451, 1)
-
-[node name="StoneHorizon" type="ColorRect" parent="ArenaBackdrop"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -470.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-color = Color(0.0745098, 0.0627451, 0.0901961, 1)
-
-[node name="HorizonRule" type="ColorRect" parent="ArenaBackdrop/StoneHorizon"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 2.0
-grow_horizontal = 2
-mouse_filter = 2
-color = Color(0.26, 0.21, 0.28, 0.6)
-
-[node name="ArenaGlow" type="TextureRect" parent="ArenaBackdrop"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_arena")
-expand_mode = 1
-
-[node name="ArenaEmbers" type="CPUParticles2D" parent="ArenaBackdrop"]
-position = Vector2(960, 740)
-amount = 24
-lifetime = 7.0
-preprocess = 2.0
-emission_shape = 3
-emission_rect_extents = Vector2(880, 40)
-direction = Vector2(0, -1)
-spread = 22.0
-gravity = Vector2(0, -10)
-initial_velocity_min = 16.0
-initial_velocity_max = 36.0
-scale_amount_min = 2.0
-scale_amount_max = 4.0
-color_ramp = SubResource("Gradient_arena_ember")
+preset_id = &"act_auto"
 
 [node name="MainVBox" type="VBoxContainer" parent="."]
 layout_mode = 1

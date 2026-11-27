@@ -243,10 +243,13 @@ func _test_save_load_corruption_and_settings() -> void:
 	var recovered_meta: Dictionary = SaveManager.load_meta_progress()
 	_assert_eq(int(recovered_meta.get("runs_completed", -1)), 0, "Corrupted meta progress resets safely")
 
-	# Test Settings save/load and AudioServer application
+	# Test Settings save/load and 5-bus AudioServer application
 	SettingsManager.master_volume = 0.5
 	SettingsManager.music_volume = 0.25
 	SettingsManager.sfx_volume = 0.0
+	SettingsManager.combat_sfx_volume = 0.40
+	SettingsManager.ui_sfx_volume = 0.0
+	SettingsManager.ambience_volume = 0.60
 	SettingsManager.fullscreen = false
 	SettingsManager.resolution = Vector2i(1600, 900)
 	SettingsManager.vsync = false
@@ -254,16 +257,35 @@ func _test_save_load_corruption_and_settings() -> void:
 	SettingsManager.apply_settings(true)
 
 	SettingsManager.master_volume = 1.0
+	SettingsManager.combat_sfx_volume = 1.0
+	SettingsManager.ambience_volume = 1.0
 	SettingsManager.combat_speed = 1.0
 	SettingsManager.load_and_apply()
 	_assert_eq(SettingsManager.resolution, Vector2i(1600, 900), "Settings persisted 1600x900 resolution")
 	_assert_eq(SettingsManager.combat_speed, 1.5, "Settings persisted 1.5x combat speed")
+	_assert(absf(SettingsManager.combat_sfx_volume - 0.40) < 0.01, "Settings persisted CombatSFX volume")
+	_assert(absf(SettingsManager.ambience_volume - 0.60) < 0.01, "Settings persisted Ambience volume")
+	_assert(AudioServer.get_bus_index(&"CombatSFX") != -1, "CombatSFX bus exists")
+	_assert(AudioServer.get_bus_index(&"UISFX") != -1, "UISFX bus exists")
+	_assert(AudioServer.get_bus_index(&"Ambience") != -1, "Ambience bus exists")
 	_assert(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")), "0.0 SFX volume muted SFX bus")
+	_assert(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"UISFX")), "0.0 UISFX volume muted UISFX bus")
+
+	# Verify AudioManager moods, ambience layers, and SFX manifest events
+	AudioManager.play_music(&"combat_boss", 0.0)
+	_assert_eq(AudioManager.current_music_mood, &"combat_boss", "AudioManager tracks boss music mood")
+	AudioManager.play_ambience([&"wind_forsaken", &"rain_ash"], 0.0)
+	_assert_eq(AudioManager.current_ambience_layers.size(), 2, "AudioManager supports layered ambience")
+	AudioManager.play_sfx(&"sword_attack", Vector2(1200.0, 500.0))
+	_assert_eq(AudioManager.last_sfx_event, &"sword_attack", "AudioManager dispatches positional sword_attack event")
 
 	# Restore sensible defaults
 	SettingsManager.master_volume = 0.85
 	SettingsManager.music_volume = 0.80
-	SettingsManager.sfx_volume = 0.85
+	SettingsManager.sfx_volume = 1.0
+	SettingsManager.combat_sfx_volume = 0.85
+	SettingsManager.ui_sfx_volume = 0.85
+	SettingsManager.ambience_volume = 0.75
 	SettingsManager.resolution = Vector2i(1920, 1080)
 	SettingsManager.vsync = true
 	SettingsManager.combat_speed = 1.0

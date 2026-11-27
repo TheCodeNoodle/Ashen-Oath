@@ -30,9 +30,9 @@ var _idle_tween: Tween
 
 
 func _ready() -> void:
-	frame_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.BG_PANEL, DesignTokens.BORDER_IRON, 2, 3))
-	block_badge.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(Color(0.14, 0.22, 0.32, 1.0), DesignTokens.COLOR_BLOCK, 1, 2))
-	target_ring.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(Color(0, 0, 0, 0), DesignTokens.ACCENT_GOLD, 3, 4))
+	frame_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.BG_PANEL, DesignTokens.BORDER_IRON, 2, 1))
+	block_badge.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(Color(0.11, 0.15, 0.20, 1.0), DesignTokens.COLOR_BLOCK, 1, 1))
+	target_ring.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(Color(0, 0, 0, 0), DesignTokens.ACCENT_GOLD, 3, 2))
 	target_ring.visible = false
 	trail_bar.add_theme_stylebox_override("background", DesignTokens.make_panel_style(DesignTokens.BG_INSET, DesignTokens.BORDER_IRON, 1, 2))
 	trail_bar.add_theme_stylebox_override("fill", DesignTokens.make_panel_style(DesignTokens.COLOR_HP_TRAIL, Color(0, 0, 0, 0), 0, 1))
@@ -74,9 +74,9 @@ func update_state(idx: int, enemy_state: Dictionary, player_statuses: Dictionary
 		sprite_rect.visible = false
 		placeholder_banner.visible = true
 		placeholder_sigil.text = "♛" if data.is_boss else ("❖" if data.is_elite else "☠")
-		var sigil_bg: Color = Color(0.28, 0.08, 0.14, 1.0) if data.is_boss else (Color(0.24, 0.12, 0.10, 1.0) if data.is_elite else Color(0.15, 0.12, 0.18, 1.0))
+		var sigil_bg: Color = Color(0.20, 0.055, 0.07, 1.0) if data.is_boss else (Color(0.16, 0.10, 0.075, 1.0) if data.is_elite else Color(0.085, 0.078, 0.085, 1.0))
 		var sigil_border: Color = DesignTokens.BORDER_GOLD if data.is_boss else (DesignTokens.ACCENT_CRIMSON_BRIGHT if data.is_elite else DesignTokens.BORDER_BRONZE)
-		placeholder_banner.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(sigil_bg, sigil_border, 2, 2))
+		placeholder_banner.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(sigil_bg, sigil_border, 2, 1))
 
 	# Smooth HP & trailing damage bar
 	hp_bar.max_value = max_hp
@@ -164,18 +164,18 @@ func _style_intent_panel(intent_type: int) -> void:
 	var border: Color = DesignTokens.BORDER_BRONZE
 	match intent_type:
 		GameEnums.EnemyIntentType.ATTACK, GameEnums.EnemyIntentType.MULTI_ATTACK, GameEnums.EnemyIntentType.ATTACK_DEFEND:
-			bg = Color(0.28, 0.075, 0.10, 0.95)
+			bg = Color(0.22, 0.055, 0.068, 0.96)
 			border = DesignTokens.ACCENT_CRIMSON_BRIGHT
 		GameEnums.EnemyIntentType.DEFEND:
-			bg = Color(0.11, 0.18, 0.27, 0.95)
+			bg = Color(0.10, 0.14, 0.19, 0.96)
 			border = DesignTokens.COLOR_BLOCK
 		GameEnums.EnemyIntentType.DEBUFF:
-			bg = Color(0.24, 0.14, 0.08, 0.95)
+			bg = Color(0.20, 0.12, 0.07, 0.96)
 			border = DesignTokens.COLOR_BURN
 		GameEnums.EnemyIntentType.BUFF, GameEnums.EnemyIntentType.HEAL:
-			bg = Color(0.16, 0.12, 0.24, 0.95)
-			border = DesignTokens.COLOR_OATH
-	intent_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(bg, border, 2, 2))
+			bg = Color(0.12, 0.16, 0.13, 0.96)
+			border = DesignTokens.COLOR_HEAL
+	intent_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(bg, border, 2, 1))
 
 
 static func _intent_icon(intent_type: int) -> String:

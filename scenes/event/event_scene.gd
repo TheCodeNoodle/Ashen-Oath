@@ -68,6 +68,7 @@ func _is_choice_available(cond: Variant) -> bool:
 
 
 func _on_choice_selected(choice: Dictionary) -> void:
+	AudioManager.play_sfx(&"ui_click")
 	var effects: Array = choice.get("effects", [])
 	EffectSystem.execute_effects(effects, {"game_state": GameState})
 	_resolve_event(str(choice.get("outcome_text", "Done.")))

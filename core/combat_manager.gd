@@ -12,7 +12,10 @@ signal energy_changed(current_energy: int, max_energy: int)
 signal player_block_changed(new_block: int)
 signal player_statuses_changed(statuses: Dictionary)
 signal piles_updated(draw_count: int, hand: Array[CardData], discard_count: int, exhaust_count: int)
+signal cards_drawn(count: int)
 signal card_played(card: CardData, target_enemy_index: int)
+signal card_exhausted(card: CardData)
+signal relic_activated(relic: RelicData)
 signal enemy_updated(enemy_index: int, enemy_state: Dictionary)
 signal enemy_phase_changed(enemy_index: int, phase_number: int, phase_name: String)
 signal enemy_acted(enemy_index: int, intent: Dictionary)
@@ -114,6 +117,7 @@ func play_card(hand_index: int, target_enemy_index: int = -1) -> bool:
 
 	if card.exhausts:
 		exhaust_pile.append(card)
+		card_exhausted.emit(card)
 		_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
 	elif card.card_type != GameEnums.CardType.POWER:
 		discard_pile.append(card)
@@ -173,6 +177,7 @@ func end_player_turn() -> void:
 
 
 func draw_cards(count: int) -> void:
+	var drawn: int = 0
 	for _i in count:
 		if hand.size() >= MAX_HAND_SIZE:
 			break
@@ -182,7 +187,10 @@ func draw_cards(count: int) -> void:
 			_reshuffle_discard_into_draw()
 		var next_card: CardData = draw_pile.pop_back()
 		hand.append(next_card)
+		drawn += 1
 
+	if drawn > 0:
+		cards_drawn.emit(drawn)
 	_emit_piles_updated()
 
 
@@ -359,6 +367,7 @@ func _discard_end_of_turn_hand() -> void:
 	for card in hand:
 		if card.ethereal:
 			exhaust_pile.append(card)
+			card_exhausted.emit(card)
 			_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
 		elif card.retain:
 			retained.append(card)
@@ -510,6 +519,7 @@ func exhaust_hand_for_block(block_per_card: int) -> void:
 		return
 	for card in hand:
 		exhaust_pile.append(card)
+		card_exhausted.emit(card)
 		_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
 	hand.clear()
 	if block_per_card > 0:
@@ -525,6 +535,7 @@ func exhaust_random_cards_from_hand(count: int) -> void:
 		var card: CardData = hand[idx]
 		hand.remove_at(idx)
 		exhaust_pile.append(card)
+		card_exhausted.emit(card)
 		_trigger_relics(GameEnums.RelicTrigger.ON_EXHAUST, {"card": card})
 	_emit_piles_updated()
 

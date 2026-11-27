@@ -41,6 +41,7 @@ func _refresh_hp() -> void:
 
 
 func _on_rest_pressed(base_heal: int) -> void:
+	AudioManager.play_sfx(&"oath_activate")
 	var healed: int = GameState.heal(base_heal)
 	_refresh_hp()
 	result_label.text = "You rest by the dying embers and recover %d HP." % healed
@@ -64,6 +65,7 @@ func _on_upgrade_pressed() -> void:
 
 func _on_card_upgraded(deck_index: int) -> void:
 	if GameState.upgrade_card_in_deck(deck_index):
+		AudioManager.play_sfx(&"card_upgrade")
 		var upgraded_card: CardData = GameState.master_deck[deck_index]
 		result_label.text = "Forged %s!" % upgraded_card.card_name
 		upgrade_scroll.visible = false

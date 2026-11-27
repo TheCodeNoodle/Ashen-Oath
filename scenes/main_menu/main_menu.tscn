@@ -1,35 +1,8 @@
-[gd_scene load_steps=8 format=3 uid="uid://6pxxtkr8t7vk"]
+[gd_scene load_steps=4 format=3 uid="uid://6pxxtkr8t7vk"]
 
 [ext_resource type="Script" uid="uid://c7oy85ipo1f1i" path="res://scenes/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_modal.tscn" id="2_settings"]
-
-[sub_resource type="Gradient" id="Gradient_torch_glow"]
-offsets = PackedFloat32Array(0, 0.35, 0.72, 1)
-colors = PackedColorArray(0.54902, 0.113725, 0.168627, 0.32, 0.290196, 0.0784314, 0.117647, 0.18, 0.0862745, 0.0745098, 0.105882, 0.06, 0.0509804, 0.0431373, 0.0627451, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_torch"]
-gradient = SubResource("Gradient_torch_glow")
-width = 512
-height = 512
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(0.95, 0.5)
-
-[sub_resource type="Gradient" id="Gradient_ember"]
-offsets = PackedFloat32Array(0, 0.25, 0.75, 1)
-colors = PackedColorArray(0.784314, 0.643137, 0.364706, 0, 0.901961, 0.72549, 0.415686, 0.85, 0.54902, 0.113725, 0.168627, 0.55, 0.0509804, 0.0431373, 0.0627451, 0)
-
-[sub_resource type="Gradient" id="Gradient_vignette"]
-offsets = PackedFloat32Array(0, 0.65, 1)
-colors = PackedColorArray(0, 0, 0, 0, 0.03, 0.02, 0.04, 0.25, 0.02, 0.015, 0.03, 0.75)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
-gradient = SubResource("Gradient_vignette")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 1)
+[ext_resource type="PackedScene" path="res://scenes/ui/environment_stage.tscn" id="3_env"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -40,14 +13,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="EnvironmentStage" parent="." instance=ExtResource("3_env")]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.0509804, 0.0431373, 0.0627451, 1)
+preset_id = &"main_menu"
 
 [node name="AtmosphericStage" type="Control" parent="."]
 layout_mode = 1
@@ -57,23 +26,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="TorchGlow" type="TextureRect" parent="AtmosphericStage"]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -980.0
-offset_top = -460.0
-offset_right = 120.0
-offset_bottom = 460.0
-grow_horizontal = 0
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_torch")
-expand_mode = 1
 
 [node name="CitadelSilhouette" type="Control" parent="AtmosphericStage"]
 layout_mode = 1
@@ -85,7 +37,6 @@ anchor_bottom = 1.0
 offset_left = -740.0
 offset_top = -640.0
 offset_right = -60.0
-offset_bottom = 0.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
@@ -245,34 +196,6 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 color = Color(0.784314, 0.643137, 0.364706, 0.9)
-
-[node name="EmberParticles" type="CPUParticles2D" parent="AtmosphericStage"]
-unique_name_in_owner = true
-position = Vector2(1180, 960)
-amount = 42
-lifetime = 6.5
-preprocess = 3.0
-emission_shape = 3
-emission_rect_extents = Vector2(720, 40)
-direction = Vector2(-0.12, -1)
-spread = 18.0
-gravity = Vector2(-4, -14)
-initial_velocity_min = 24.0
-initial_velocity_max = 58.0
-scale_amount_min = 2.0
-scale_amount_max = 5.0
-color_ramp = SubResource("Gradient_ember")
-
-[node name="Vignette" type="TextureRect" parent="AtmosphericStage"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_vignette")
-expand_mode = 1
 
 [node name="LeftRailAccent" type="ColorRect" parent="."]
 layout_mode = 1

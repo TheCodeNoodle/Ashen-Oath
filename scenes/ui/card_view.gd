@@ -104,7 +104,7 @@ func _refresh_visuals() -> void:
 	if card_data.oath_charge_cost > 0:
 		oath_cost_label.text = "%d O" % card_data.oath_charge_cost
 
-	type_label.text = "%s  ·  %s" % [_type_text(card_data.card_type), _rarity_text(card_data.rarity)]
+	type_label.text = "✦ %s · %s ✦" % [_type_text(card_data.card_type).to_upper(), _rarity_text(card_data.rarity).to_upper()]
 	desc_label.text = "[center]%s[/center]" % DesignTokens.highlight_keywords(card_data.description)
 	tooltip_text = TooltipHelper.build_card_tooltip(card_data)
 
@@ -125,20 +125,20 @@ func _refresh_visuals() -> void:
 func _apply_frame_style() -> void:
 	var border_col: Color = DesignTokens.BORDER_GOLD if _is_selected else DesignTokens.get_rarity_border_color(card_data.rarity, card_data.upgraded)
 	var border_w: int = 3 if (_is_selected or card_data.rarity == GameEnums.Rarity.RARE) else 2
-	var bg_col: Color = Color(0.118, 0.094, 0.137, 1.0) if card_data.card_type == GameEnums.CardType.ATTACK else (
-		Color(0.094, 0.106, 0.145, 1.0) if card_data.card_type == GameEnums.CardType.SKILL else Color(0.133, 0.102, 0.165, 1.0)
+	var bg_col: Color = Color(0.086, 0.067, 0.071, 1.0) if card_data.card_type == GameEnums.CardType.ATTACK else (
+		Color(0.071, 0.086, 0.075, 1.0) if card_data.card_type == GameEnums.CardType.SKILL else Color(0.102, 0.082, 0.067, 1.0)
 	)
-	frame_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(bg_col, border_col, border_w, 3))
+	frame_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(bg_col, border_col, border_w, 1))
 
 	var header_bg: Color = DesignTokens.ACCENT_BURGUNDY if card_data.card_type == GameEnums.CardType.ATTACK else (
-		Color(0.125, 0.165, 0.220, 1.0) if card_data.card_type == GameEnums.CardType.SKILL else Color(0.200, 0.135, 0.255, 1.0)
+		DesignTokens.BG_FOREST_MUTED if card_data.card_type == GameEnums.CardType.SKILL else DesignTokens.BG_BROWN_MUTED
 	)
-	header_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(header_bg, border_col, 1, 2))
-	art_frame.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.BG_INSET, border_col * Color(0.85, 0.85, 0.85, 1.0), 1, 1))
-	desc_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.BG_PARCHMENT_DARK, DesignTokens.BORDER_IRON, 1, 2))
+	header_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(header_bg, border_col, 1, 1))
+	art_frame.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.BG_OBSIDIAN, border_col * Color(0.80, 0.78, 0.72, 1.0), 1, 0))
+	desc_panel.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.BG_PARCHMENT_DARK, Color(0.32, 0.25, 0.18, 1.0), 1, 1))
 
-	energy_seal.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.ACCENT_BURGUNDY, DesignTokens.BORDER_GOLD, 2, 12))
-	oath_cost_badge.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(Color(0.22, 0.14, 0.30, 1.0), DesignTokens.COLOR_OATH, 1, 2))
+	energy_seal.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(DesignTokens.ACCENT_BURGUNDY, DesignTokens.BORDER_GOLD, 2, 2))
+	oath_cost_badge.add_theme_stylebox_override("panel", DesignTokens.make_panel_style(Color(0.16, 0.11, 0.21, 1.0), DesignTokens.COLOR_OATH, 1, 1))
 
 
 static func _type_text(t: int) -> String:

@@ -15,7 +15,10 @@ const COMBAT_SPEED_OPTIONS: Array[float] = [1.0, 1.5, 2.0]
 
 var master_volume: float = 0.85
 var music_volume: float = 0.80
-var sfx_volume: float = 0.85
+var sfx_volume: float = 1.0
+var combat_sfx_volume: float = 0.85
+var ui_sfx_volume: float = 0.85
+var ambience_volume: float = 0.75
 var fullscreen: bool = false
 var resolution: Vector2i = Vector2i(1920, 1080)
 var vsync: bool = true
@@ -34,7 +37,10 @@ func load_and_apply() -> void:
 
 	master_volume = clampf(float(audio.get("master_volume", 0.85)), 0.0, 1.0)
 	music_volume = clampf(float(audio.get("music_volume", 0.80)), 0.0, 1.0)
-	sfx_volume = clampf(float(audio.get("sfx_volume", 0.85)), 0.0, 1.0)
+	sfx_volume = clampf(float(audio.get("sfx_volume", 1.0)), 0.0, 1.0)
+	combat_sfx_volume = clampf(float(audio.get("combat_sfx_volume", 0.85)), 0.0, 1.0)
+	ui_sfx_volume = clampf(float(audio.get("ui_sfx_volume", 0.85)), 0.0, 1.0)
+	ambience_volume = clampf(float(audio.get("ambience_volume", 0.75)), 0.0, 1.0)
 
 	fullscreen = bool(display.get("fullscreen", false))
 	var res_w: int = clampi(int(display.get("width", 1920)), 800, 7680)
@@ -52,6 +58,9 @@ func apply_settings(save_to_disk: bool = true) -> void:
 	_apply_audio_bus(&"Master", master_volume)
 	_apply_audio_bus(&"Music", music_volume)
 	_apply_audio_bus(&"SFX", sfx_volume)
+	_apply_audio_bus(&"CombatSFX", combat_sfx_volume)
+	_apply_audio_bus(&"UISFX", ui_sfx_volume)
+	_apply_audio_bus(&"Ambience", ambience_volume)
 	_apply_display_settings()
 
 	if save_to_disk:
@@ -78,6 +87,9 @@ func to_dict() -> Dictionary:
 			"master_volume": master_volume,
 			"music_volume": music_volume,
 			"sfx_volume": sfx_volume,
+			"combat_sfx_volume": combat_sfx_volume,
+			"ui_sfx_volume": ui_sfx_volume,
+			"ambience_volume": ambience_volume,
 		},
 		"display": {
 			"fullscreen": fullscreen,

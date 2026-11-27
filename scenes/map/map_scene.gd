@@ -203,6 +203,7 @@ func _node_color(node_type: int, is_selectable: bool, is_visited: bool, is_curre
 
 
 func _on_node_selected(node_id: String, node_type: int, row: int) -> void:
+	AudioManager.play_sfx(&"map_node_select")
 	GameState.enter_map_node(node_id, node_type, row)
 	SaveManager.save_run()
 

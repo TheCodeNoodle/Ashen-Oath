@@ -10,7 +10,7 @@ extends Control
 @onready var status_label: Label = %StatusLabel
 @onready var crest_diamond: PanelContainer = %CrestDiamond
 @onready var title_label: Label = %TitleLabel
-@onready var ember_particles: CPUParticles2D = %EmberParticles
+@onready var environment_stage: EnvironmentStage = %EnvironmentStage
 
 @onready var overwrite_confirm_overlay: Control = %OverwriteConfirmOverlay
 @onready var confirm_panel: PanelContainer = %ConfirmPanel
@@ -102,6 +102,8 @@ func _wire_button_animations() -> void:
 func _on_nav_button_active(btn: Button, active: bool) -> void:
 	if btn.disabled:
 		return
+	if active:
+		AudioManager.play_sfx(&"ui_hover")
 	var base_label: String = str(_base_button_texts.get(btn, btn.text.strip_edges()))
 	btn.text = (" ◆  " + base_label) if active else ("   " + base_label)
 	var target_color: Color = DesignTokens.ACCENT_GOLD if active else DesignTokens.TEXT_PARCHMENT
@@ -158,6 +160,7 @@ func _refresh_menu_state() -> void:
 
 
 func _on_new_run_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click")
 	if SaveManager.has_saved_run():
 		overwrite_confirm_overlay.visible = true
 		confirm_overwrite_button.grab_focus()
@@ -166,6 +169,7 @@ func _on_new_run_pressed() -> void:
 
 
 func _start_fresh_run() -> void:
+	AudioManager.play_sfx(&"ui_click")
 	overwrite_confirm_overlay.visible = false
 	SaveManager.delete_saved_run()
 	GameState.start_new_run(&"default_oath")
@@ -176,6 +180,7 @@ func _start_fresh_run() -> void:
 
 
 func _on_continue_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click")
 	var err: Error = SaveManager.load_run()
 	if err != OK:
 		status_label.text = "Saved run file is corrupted or invalid (Error %d). Please start a New Run." % err
@@ -226,8 +231,10 @@ func _on_unlocks_pressed() -> void:
 
 
 func _on_settings_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click")
 	settings_modal.call("open_settings")
 
 
 func _on_quit_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click")
 	SceneManager.quit_game()

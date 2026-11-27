@@ -18,6 +18,7 @@ const OATH_PATHS: Array[String] = [
 ]
 
 @onready var combat_manager: CombatManager = $CombatManager
+@onready var environment_stage: EnvironmentStage = %EnvironmentStage
 
 @onready var top_banner_panel: PanelContainer = %TopBannerPanel
 @onready var turn_badge: PanelContainer = %TurnBadge
@@ -95,6 +96,7 @@ var _enemy_views: Array[EnemyView] = []
 var _encounter_number: int = 0
 var _current_reward_choices: Array[CardData] = []
 var _last_player_hp: int = -1
+var _last_player_block: int = 0
 var _last_oath_charges: int = 0
 
 
@@ -259,6 +261,10 @@ func _connect_signals() -> void:
 	combat_manager.player_block_changed.connect(_on_player_block_changed)
 	combat_manager.player_statuses_changed.connect(_on_player_statuses_changed)
 	combat_manager.piles_updated.connect(_on_piles_updated)
+	combat_manager.cards_drawn.connect(func(_cnt: int) -> void: AudioManager.play_sfx(&"card_draw"))
+	combat_manager.card_played.connect(_on_card_played_audio)
+	combat_manager.card_exhausted.connect(func(_c: CardData) -> void: AudioManager.play_sfx(&"card_exhaust"))
+	combat_manager.relic_activated.connect(func(_r: RelicData) -> void: AudioManager.play_sfx(&"relic_activate"))
 	combat_manager.enemy_updated.connect(_on_enemy_updated)
 	combat_manager.enemy_phase_changed.connect(_on_enemy_phase_changed)
 	combat_manager.enemy_acted.connect(_on_enemy_acted)
@@ -274,8 +280,12 @@ func _start_next_encounter() -> void:
 	_hovered_hand_index = -1
 	_dragging_hand_index = -1
 	_last_player_hp = -1
+	_last_player_block = 0
 	_last_oath_charges = 0
 	outcome_overlay.visible = false
+	environment_stage.apply_preset(&"act_auto", GameState.current_act)
+	var node_type_audio: int = GameState.current_node_type if not GameState.map_state.is_empty() else GameEnums.MapNodeType.NORMAL_COMBAT
+	AudioManager.sync_combat_audio(node_type_audio, GameState.current_act)
 
 	var enemies: Array[EnemyData]
 	if not GameState.map_state.is_empty():
@@ -367,6 +377,9 @@ func _on_enemy_acted(enemy_index: int, intent: Dictionary) -> void:
 	match intent_type:
 		GameEnums.EnemyIntentType.ATTACK, GameEnums.EnemyIntentType.MULTI_ATTACK, GameEnums.EnemyIntentType.ATTACK_DEFEND:
 			ev.play_attack_lunge()
+			AudioManager.play_sfx(&"enemy_attack", ev.get_hit_center_global())
+		GameEnums.EnemyIntentType.DEFEND:
+			AudioManager.play_sfx(&"block_gain", ev.get_hit_center_global())
 		GameEnums.EnemyIntentType.HEAL:
 			var center_fx: Vector2 = fx_layer.get_global_transform().affine_inverse() * ev.get_hit_center_global()
 			VFXHelper.spawn_pixel_burst(fx_layer, center_fx, DesignTokens.COLOR_HEAL, 12)
@@ -375,29 +388,45 @@ func _on_enemy_acted(enemy_index: int, intent: Dictionary) -> void:
 			VFXHelper.spawn_pixel_burst(fx_layer, center_fx, DesignTokens.COLOR_OATH, 12)
 
 
+func _on_card_played_audio(card: CardData, target_enemy_index: int) -> void:
+	if card != null and (card.card_type == GameEnums.CardType.ATTACK or card.base_damage > 0):
+		var pos := Vector2(-1.0, -1.0)
+		if target_enemy_index >= 0 and target_enemy_index < _enemy_views.size():
+			pos = _enemy_views[target_enemy_index].get_hit_center_global()
+		AudioManager.play_sfx(&"sword_attack", pos)
+	else:
+		AudioManager.play_sfx(&"card_play")
+
+
 func _on_damage_dealt(target_is_player: bool, enemy_index: int, hp_damage: int, blocked_damage: int) -> void:
 	var spd: float = _speed_scale()
 	if target_is_player:
-		var p_center: Vector2 = fx_layer.get_global_transform().affine_inverse() * (player_portrait_frame.global_position + player_portrait_frame.size * 0.5)
+		var p_global: Vector2 = player_portrait_frame.global_position + player_portrait_frame.size * 0.5
+		var p_center: Vector2 = fx_layer.get_global_transform().affine_inverse() * p_global
 		if hp_damage > 0:
+			AudioManager.play_sfx(&"take_damage", p_global)
 			FloatingText.spawn(fx_layer, p_center + Vector2(-10, -20), "-%d" % hp_damage, DesignTokens.ACCENT_CRIMSON_BRIGHT, spd, 26)
 			VFXHelper.shake_control(player_stage_card, 8.0 if hp_damage >= 10 else 5.0, 0.16 / spd)
 			VFXHelper.spawn_pixel_burst(fx_layer, p_center, DesignTokens.ACCENT_CRIMSON_BRIGHT, 14)
 			if hp_damage >= 10:
 				VFXHelper.shake_control(self, 7.0, 0.16 / spd)
 		elif blocked_damage > 0:
+			AudioManager.play_sfx(&"block_gain", p_global)
 			FloatingText.spawn(fx_layer, p_center + Vector2(-12, -16), "BLOCKED (%d)" % blocked_damage, DesignTokens.COLOR_BLOCK, spd, 20)
 			VFXHelper.spawn_pixel_burst(fx_layer, p_center, DesignTokens.COLOR_BLOCK, 10)
 	elif enemy_index >= 0 and enemy_index < _enemy_views.size():
 		var ev: EnemyView = _enemy_views[enemy_index]
-		var e_center: Vector2 = fx_layer.get_global_transform().affine_inverse() * ev.get_hit_center_global()
+		var e_global: Vector2 = ev.get_hit_center_global()
+		var e_center: Vector2 = fx_layer.get_global_transform().affine_inverse() * e_global
 		if hp_damage > 0:
+			AudioManager.play_sfx(&"take_damage", e_global)
 			ev.play_hit_flash()
 			FloatingText.spawn(fx_layer, e_center + Vector2(-8, -24), "-%d" % hp_damage, DesignTokens.ACCENT_CRIMSON_BRIGHT, spd, 26)
 			VFXHelper.spawn_pixel_burst(fx_layer, e_center, DesignTokens.ACCENT_GOLD if hp_damage >= 10 else DesignTokens.ACCENT_CRIMSON_BRIGHT, 14)
 			if hp_damage >= 10:
 				VFXHelper.shake_control(self, 6.0, 0.15 / spd)
 		elif blocked_damage > 0:
+			AudioManager.play_sfx(&"block_gain", e_global)
 			FloatingText.spawn(fx_layer, e_center + Vector2(-12, -18), "BLOCKED", DesignTokens.COLOR_BLOCK, spd, 20)
 			VFXHelper.spawn_pixel_burst(fx_layer, e_center, DesignTokens.COLOR_BLOCK, 10)
 
@@ -542,6 +571,9 @@ func _on_player_hp_changed(current_hp: int, max_hp: int) -> void:
 
 
 func _on_player_block_changed(new_block: int) -> void:
+	if new_block > _last_player_block:
+		AudioManager.play_sfx(&"block_gain", player_portrait_frame.global_position + player_portrait_frame.size * 0.5)
+	_last_player_block = new_block
 	player_block_badge.visible = new_block > 0
 	block_label.text = "⛨ %d" % new_block
 	var frame_border: Color = DesignTokens.COLOR_BLOCK if new_block > 0 else DesignTokens.BORDER_BRONZE
@@ -574,6 +606,7 @@ func _on_oath_charges_changed(current_charges: int, max_charges: int) -> void:
 		oath_pips_hbox.add_child(pip)
 
 	if current_charges > _last_oath_charges and oath_pips_hbox.is_visible_in_tree() and oath_pips_hbox.global_position.length() > 10.0:
+		AudioManager.play_sfx(&"oath_activate")
 		var gauge_pos: Vector2 = fx_layer.get_global_transform().affine_inverse() * (oath_pips_hbox.global_position + oath_pips_hbox.size * 0.5)
 		VFXHelper.spawn_pixel_burst(fx_layer, gauge_pos, DesignTokens.COLOR_OATH, 10)
 	_last_oath_charges = current_charges
@@ -627,6 +660,10 @@ func _on_piles_updated(draw_count: int, _hand: Array[CardData], discard_count: i
 func _on_enemy_updated(enemy_index: int, enemy_state: Dictionary) -> void:
 	if enemy_index < 0 or enemy_index >= _enemy_views.size():
 		return
+	var was_alive: bool = _enemy_views[enemy_index].is_alive()
+	var now_alive: bool = int(enemy_state.get("current_hp", 0)) > 0
+	if was_alive and not now_alive:
+		AudioManager.play_sfx(&"entity_death", _enemy_views[enemy_index].get_hit_center_global())
 	_enemy_views[enemy_index].update_state(enemy_index, enemy_state, combat_manager.player_statuses)
 
 
@@ -636,6 +673,13 @@ func _on_combat_ended(victory: bool) -> void:
 	_dragging_hand_index = -1
 	_rebuild_hand_ui()
 	end_turn_button.disabled = true
+
+	AudioManager.play_music(&"victory" if victory else &"defeat", 0.45)
+	if victory:
+		AudioManager.play_sfx(&"reward_open")
+		AudioManager.play_sfx(&"gold_collect")
+	else:
+		AudioManager.play_sfx(&"entity_death")
 
 	outcome_overlay.visible = true
 	if victory:
@@ -806,6 +850,7 @@ func _populate_deck_modal() -> void:
 		upgrade_btn.text = "Upgrade" if card.can_upgrade() else "Upgraded"
 		upgrade_btn.disabled = not card.can_upgrade()
 		upgrade_btn.pressed.connect(func() -> void:
+			AudioManager.play_sfx(&"card_upgrade")
 			GameState.upgrade_card_in_deck(i)
 		)
 		row.add_child(upgrade_btn)
@@ -881,12 +926,14 @@ func _populate_oaths_modal() -> void:
 		if is_active:
 			btn.text = "Unbind"
 			btn.pressed.connect(func() -> void:
+				AudioManager.play_sfx(&"ui_click")
 				GameState.remove_oath(oath.id)
 			)
 		else:
 			btn.text = "Swear Oath"
 			btn.disabled = not GameState.can_add_oath(oath)
 			btn.pressed.connect(func() -> void:
+				AudioManager.play_sfx(&"oath_activate")
 				GameState.add_oath(oath)
 			)
 		row.add_child(btn)
@@ -1016,6 +1063,7 @@ func _on_card_view_hovered(cv: CardView) -> void:
 	if _dragging_hand_index != -1:
 		return
 	_hovered_hand_index = cv.hand_index
+	AudioManager.play_sfx(&"ui_hover")
 	_layout_hand_cards(true)
 
 
@@ -1221,6 +1269,7 @@ func _clear_card_selection() -> void:
 
 
 func _on_end_turn_pressed() -> void:
+	AudioManager.play_sfx(&"ui_click")
 	_selected_hand_index = -1
 	_selected_potion_index = -1
 	_dragging_hand_index = -1

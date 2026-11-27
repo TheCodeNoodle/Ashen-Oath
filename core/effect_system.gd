@@ -42,6 +42,10 @@ static func execute_trigger(
 			if not _matches_condition(entry.get("condition", {}), context):
 				continue
 			execute_effect(entry, context)
+			if src is RelicData and context.get("combat_manager") != null:
+				var cm: Node = context["combat_manager"]
+				if cm.has_signal("relic_activated"):
+					cm.emit_signal("relic_activated", src)
 
 
 static func execute_effects(effects: Array, context: Dictionary) -> void:
