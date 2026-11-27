@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"blighted_sovereign"
+enemy_name = "Blighted Sovereign"
+max_hp = 145
+act = 2
+is_elite = false
+is_boss = true
+initial_state = &"wither"
+ai_states = {
+&"bolster": {
+"intent": {
+"amount": 3,
+"label": "Sovereign's Decree (+3 Strength)",
+"status": 0,
+"type": 4
+},
+"next_state": &"execute"
+},
+&"execute": {
+"intent": {
+"damage": 9,
+"hits": 2,
+"type": 1
+},
+"next_state": &"wither"
+},
+&"royal_cleave": {
+"intent": {
+"damage": 15,
+"type": 0
+},
+"next_state": &"bolster"
+},
+&"wither": {
+"intent": {
+"amount": 2,
+"status": 3,
+"target": "player",
+"type": 5
+},
+"next_state": &"royal_cleave"
+}
+}

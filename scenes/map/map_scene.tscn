@@ -1,0 +1,175 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/map/map_scene.gd" id="1_map"]
+
+[node name="MapScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0666667, 0.0627451, 0.0823529, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HudPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="HudMargin" type="MarginContainer" parent="MarginContainer/RootVBox/HudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="HudHBox" type="HBoxContainer" parent="MarginContainer/RootVBox/HudPanel/HudMargin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="ActTitleLabel" type="Label" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Act I: The Forsaken Lands"
+
+[node name="HPLabel" type="Label" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "HP: 70 / 70"
+
+[node name="GoldLabel" type="Label" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Gold: 50"
+
+[node name="RelicsLabel" type="Label" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Relics: None"
+
+[node name="OathsLabel" type="Label" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "Oaths (0/3): None"
+
+[node name="DeckButton" type="Button" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Deck (10)"
+
+[node name="MenuButton" type="Button" parent="MarginContainer/RootVBox/HudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save & Menu"
+
+[node name="MapPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GraphArea" type="Control" parent="MarginContainer/RootVBox/MapPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LinesLayer" type="Control" parent="MarginContainer/RootVBox/MapPanel/GraphArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="NodesLayer" type="Control" parent="MarginContainer/RootVBox/MapPanel/GraphArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatusHintLabel" type="Label" parent="MarginContainer/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Select a connected node to begin."
+horizontal_alignment = 1
+
+[node name="DeckModal" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DeckPanel" type="PanelContainer" parent="DeckModal"]
+custom_minimum_size = Vector2(640, 480)
+layout_mode = 2
+
+[node name="DeckMargin" type="MarginContainer" parent="DeckModal/DeckPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="DeckVBox" type="VBoxContainer" parent="DeckModal/DeckPanel/DeckMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DeckTitleLabel" type="Label" parent="DeckModal/DeckPanel/DeckMargin/DeckVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Master Deck"
+horizontal_alignment = 1
+
+[node name="DeckScroll" type="ScrollContainer" parent="DeckModal/DeckPanel/DeckMargin/DeckVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DeckListVBox" type="VBoxContainer" parent="DeckModal/DeckPanel/DeckMargin/DeckVBox/DeckScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CloseDeckButton" type="Button" parent="DeckModal/DeckPanel/DeckMargin/DeckVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"

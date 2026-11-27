@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"ashforged_warden"
+enemy_name = "Ashforged Warden"
+max_hp = 105
+act = 2
+is_elite = true
+is_boss = false
+initial_state = &"fortify"
+ai_states = {
+&"charge": {
+"intent": {
+"amount": 3,
+"label": "Forging (+3 Strength)",
+"status": 0,
+"type": 4
+},
+"next_state": &"crushing_blow"
+},
+&"crushing_blow": {
+"intent": {
+"damage": 16,
+"type": 0
+},
+"next_state": &"fortify"
+},
+&"fortify": {
+"intent": {
+"block": 12,
+"type": 2
+},
+"next_state": &"strike"
+},
+&"strike": {
+"intent": {
+"damage": 14,
+"type": 0
+},
+"next_state": &"charge"
+}
+}

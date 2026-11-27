@@ -67,3 +67,13 @@ enum StatusType {
 	BURN,
 	BLEED,
 }
+
+enum MapNodeType {
+	NORMAL_COMBAT,
+	ELITE_COMBAT,
+	BOSS,
+	REST_SITE,
+	SHOP,
+	EVENT,
+	TREASURE,
+}

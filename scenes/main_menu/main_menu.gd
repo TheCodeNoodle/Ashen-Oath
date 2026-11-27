@@ -29,13 +29,14 @@ func _refresh_menu_state() -> void:
 
 func _on_new_run_pressed() -> void:
 	GameState.start_new_run(&"default_oath")
+	GameState.map_state = MapGenerator.generate_act_map(GameState.current_act, GameState.run_seed)
 	SaveManager.save_run()
 	_refresh_menu_state()
 
-	if SceneManager.has_scene(&"combat"):
-		SceneManager.change_scene(&"combat")
+	if SceneManager.has_scene(&"map"):
+		SceneManager.change_scene(&"map")
 	else:
-		status_label.text = "New run started, but Combat scene is missing."
+		status_label.text = "New run started, but Map scene is missing."
 
 
 func _on_continue_pressed() -> void:
@@ -45,10 +46,11 @@ func _on_continue_pressed() -> void:
 		_refresh_menu_state()
 		return
 
-	if SceneManager.has_scene(&"combat"):
-		SceneManager.change_scene(&"combat")
+	var target_scene: StringName = GameState.get_resume_scene_key()
+	if SceneManager.has_scene(target_scene):
+		SceneManager.change_scene(target_scene)
 	else:
-		status_label.text = "Loaded run, but Combat scene is missing."
+		status_label.text = "Loaded run, but target scene '%s' is missing." % target_scene
 
 
 func _on_quit_pressed() -> void:

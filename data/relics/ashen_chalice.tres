@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = &"ashen_chalice"
+relic_name = "Ashen Chalice"
+description = "At the start of each combat, gain 5 Block."
+rarity = 1
+trigger = 2
+effect_params = {
+"block": 5
+}

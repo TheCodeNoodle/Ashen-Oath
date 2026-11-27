@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = &"crimson_fang"
+relic_name = "Crimson Fang"
+description = "All attacks deal 1 additional damage."
+rarity = 1
+trigger = 0
+effects = Array[Dictionary]([{
+"bonus": 1,
+"modifier": "attack_damage"
+}])

@@ -96,6 +96,9 @@ func _run_all_tests() -> void:
 	_test_oath_capacity_and_four_initial_oaths()
 	_test_oath_charges_persist_in_combat_and_reset_after()
 	_test_modular_effect_system_extensibility()
+	_test_run_start_values_and_act_titles()
+	_test_procedural_map_generation_and_traversal()
+	_test_act_progression_elites_bosses_and_save_resume()
 
 
 func _test_initial_values_and_starter_deck() -> void:
@@ -645,6 +648,8 @@ func _test_deck_upgrades_duplication_removal_and_save() -> void:
 	_assert_eq(_game_state.master_deck[11].base_damage, 9, "Duplicated Strike+ retains 9 damage")
 
 	# 3. Card removal with Gold (75g base cost)
+	_assert_eq(_game_state.gold, 50, "Run starts with 50 gold")
+	_game_state.modify_gold(50) # 50 -> 100 gold for removal test
 	_assert_eq(_game_state.get_card_removal_cost(), 75, "Base card removal cost is 75 gold")
 	_assert(_game_state.purchase_card_removal(11), "Purchased card removal with 100 gold")
 	_assert_eq(_game_state.gold, 25, "Gold reduced by 75 (100 -> 25)")
@@ -737,14 +742,14 @@ func _test_oath_capacity_and_four_initial_oaths() -> void:
 	_game_state.start_new_run(&"default_oath", 405)
 	_game_state.add_oath(collector)
 	_assert_eq(_game_state.get_card_removal_cost(), 150, "The Collector doubles card removal cost (75 -> 150)")
-	_assert(not _game_state.purchase_card_removal(0), "Cannot afford 150g removal with 100g")
+	_assert(not _game_state.purchase_card_removal(0), "Cannot afford 150g removal with 50g")
 	_game_state.master_deck.clear()
 	_game_state.master_deck.append(strike)
 	var weak_enemy := _make_enemy("fragile", 5, [{"type": GameEnums.EnemyIntentType.ATTACK, "damage": 1}])
 	_cm.start_combat([weak_enemy])
 	_assert(_cm.play_card(0, 0), "Kill enemy to win combat")
 	_assert_eq(_cm.state, GameEnums.CombatState.VICTORY, "Combat won")
-	_assert_eq(_game_state.gold, 102, "The Collector grants +2 gold after combat victory (100 -> 102)")
+	_assert_eq(_game_state.gold, 52, "The Collector grants +2 gold after combat victory (50 -> 52)")
 
 
 func _test_oath_charges_persist_in_combat_and_reset_after() -> void:
@@ -795,8 +800,102 @@ func _test_modular_effect_system_extensibility() -> void:
 	var enemy := _make_enemy("dummy", 10, [{"type": GameEnums.EnemyIntentType.DEFEND, "block": 0}])
 	_cm.start_combat([enemy])
 	_assert_eq(custom_calls[0], 5, "Modular EffectSystem executed custom handler from OathData")
-	_assert_eq(_game_state.gold, 105, "Custom Oath handler modified gold via context without touching CombatManager")
+	_assert_eq(_game_state.gold, 55, "Custom Oath handler modified gold via context without touching CombatManager")
 	EffectSystem.clear_custom_handlers()
+
+
+func _test_run_start_values_and_act_titles() -> void:
+	print("Running: _test_run_start_values_and_act_titles")
+	_game_state.start_new_run(&"none", 701)
+	_assert_eq(_game_state.current_hp, 70, "Run starts at 70 HP")
+	_assert_eq(_game_state.max_hp, 70, "Run starts at 70 max HP")
+	_assert_eq(_game_state.gold, 50, "Run starts with 50 gold")
+	_assert_eq(_game_state.master_deck.size(), 10, "Run starts with 10-card starting deck")
+	_assert_eq(_game_state.relics.size(), 0, "Run starts with no relics")
+	_assert_eq(_game_state.active_oaths.size(), 0, "Run starts with no Oaths")
+	_assert_eq(_game_state.get_act_title(1), "Act I: The Forsaken Lands", "Act I title matches")
+	_assert_eq(_game_state.get_act_title(2), "Act II: The Withered Kingdom", "Act II title matches")
+	_assert_eq(_game_state.get_act_title(3), "Act III: The Hollow Throne", "Act III title matches")
+
+
+func _test_procedural_map_generation_and_traversal() -> void:
+	print("Running: _test_procedural_map_generation_and_traversal")
+	# Validate 30 generated maps across all 3 Acts for route integrity and required node mixture.
+	for seed_i in range(1, 11):
+		for act_i in range(1, 4):
+			var m: Dictionary = MapGenerator.generate_act_map(act_i, seed_i * 37)
+			_assert(MapGenerator.has_route_to_boss(m), "Act %d seed %d has valid route to Boss from all nodes" % [act_i, seed_i])
+			var nodes: Dictionary = m["nodes"]
+			var type_counts := {}
+			for nid in nodes.keys():
+				var t: int = int(nodes[nid]["type"])
+				type_counts[t] = type_counts.get(t, 0) + 1
+			_assert(int(type_counts.get(GameEnums.MapNodeType.BOSS, 0)) == 1, "Act %d has exactly 1 Boss" % act_i)
+			_assert(int(type_counts.get(GameEnums.MapNodeType.ELITE_COMBAT, 0)) >= 1, "Act %d has at least 1 Elite" % act_i)
+			_assert(int(type_counts.get(GameEnums.MapNodeType.REST_SITE, 0)) >= 1, "Act %d has at least 1 Rest site" % act_i)
+			_assert(int(type_counts.get(GameEnums.MapNodeType.SHOP, 0)) >= 1, "Act %d has at least 1 Shop" % act_i)
+			_assert(int(type_counts.get(GameEnums.MapNodeType.EVENT, 0)) >= 1, "Act %d has at least 1 Event" % act_i)
+			_assert(int(type_counts.get(GameEnums.MapNodeType.TREASURE, 0)) >= 1, "Act %d has at least 1 Treasure" % act_i)
+
+	# Verify traversal rules: only connected nodes selectable, visited nodes cannot be revisited.
+	_game_state.start_new_run(&"none", 808)
+	_game_state.map_state = MapGenerator.generate_act_map(1, 808)
+	var row0_choices: Array[String] = MapGenerator.get_selectable_node_ids(_game_state.map_state)
+	_assert(row0_choices.size() >= 1, "Row 0 offers selectable entry nodes")
+
+	var first_id: String = row0_choices[0]
+	var first_node: Dictionary = _game_state.map_state["nodes"][first_id]
+	_game_state.enter_map_node(first_id, int(first_node["type"]), int(first_node["row"]))
+
+	var next_choices: Array[String] = MapGenerator.get_selectable_node_ids(_game_state.map_state)
+	_assert(not next_choices.has(first_id), "Visited node cannot be revisited")
+	_assert_eq(next_choices.size(), (first_node["next_ids"] as Array).size(), "Next selectable nodes match connected edges")
+
+
+func _test_act_progression_elites_bosses_and_save_resume() -> void:
+	print("Running: _test_act_progression_elites_bosses_and_save_resume")
+	_game_state.start_new_run(&"none", 909)
+	_game_state.map_state = MapGenerator.generate_act_map(1, 909)
+
+	# 1. Verify Act I/II/III Boss encounters and Elite encounter scaling
+	var act1_boss: Array[EnemyData] = RunContentHelper.get_encounter_enemies(1, GameEnums.MapNodeType.BOSS)
+	var act2_boss: Array[EnemyData] = RunContentHelper.get_encounter_enemies(2, GameEnums.MapNodeType.BOSS)
+	var act3_boss: Array[EnemyData] = RunContentHelper.get_encounter_enemies(3, GameEnums.MapNodeType.BOSS)
+	_assert_eq(act1_boss[0].id, &"warden_of_ash", "Act I boss is Warden of Ash")
+	_assert_eq(act2_boss[0].id, &"blighted_sovereign", "Act II boss is Blighted Sovereign")
+	_assert_eq(act3_boss[0].id, &"hollow_king", "Act III boss is The Hollow King")
+
+	var elite1: Array[EnemyData] = RunContentHelper.get_encounter_enemies(1, GameEnums.MapNodeType.ELITE_COMBAT)
+	_assert(elite1[0].is_elite, "Elite node spawns Elite enemy")
+	_assert(RunContentHelper.get_random_unowned_relic(_game_state) != null, "Guaranteed unowned relic available for Elite/Treasure")
+
+	# 2. Verify Rest Site 30% max HP heal
+	_game_state.modify_hp(-40) # 70 -> 30
+	var rest_heal: int = _game_state.heal(int(floor(float(_game_state.max_hp) * 0.30)))
+	_assert_eq(rest_heal, 21, "Rest Site restores 30% of 70 max HP (21 HP)")
+	_assert_eq(_game_state.current_hp, 51, "Player HP updated to 51")
+
+	# 3. Verify Save & Resume mid-node vs resolved-map
+	var first_id: String = MapGenerator.get_selectable_node_ids(_game_state.map_state)[0]
+	_game_state.enter_map_node(first_id, GameEnums.MapNodeType.SHOP, 1)
+	_assert_eq(_game_state.get_resume_scene_key(), &"shop", "Unresolved Shop node resumes directly to Shop")
+	var save_mgr: Node = get_node("/root/SaveManager")
+	_assert_eq(save_mgr.save_run(), OK, "Saved mid-run at Shop")
+
+	_game_state.start_new_run(&"none", 111)
+	_assert_eq(save_mgr.load_run(), OK, "Reloaded saved run")
+	_assert_eq(_game_state.get_resume_scene_key(), &"shop", "Reloaded run preserves unresolved Shop resume target")
+	_assert_eq(_game_state.current_hp, 51, "Reloaded run preserves HP")
+	_assert((_game_state.map_state["visited_node_ids"] as Array).has(first_id), "Reloaded map preserves visited node")
+
+	_game_state.mark_current_node_resolved()
+	_assert_eq(_game_state.get_resume_scene_key(), &"map", "Resolved node resumes to Map")
+
+	# 4. Verify Act transition clears old map for next Act
+	_game_state.advance_act()
+	_assert_eq(_game_state.current_act, 2, "Advanced to Act II")
+	_assert(_game_state.map_state.is_empty(), "Map state cleared for new Act generation")
+	save_mgr.delete_saved_run()
 
 
 func _find_hand_index(card_id_str: String) -> int:

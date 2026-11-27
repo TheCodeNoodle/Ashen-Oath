@@ -9,6 +9,10 @@ const SCENES: Dictionary = {
 	&"main_menu": "res://scenes/main_menu/main_menu.tscn",
 	&"map": "res://scenes/map/map_scene.tscn",
 	&"combat": "res://scenes/combat/combat_scene.tscn",
+	&"rest": "res://scenes/rest/rest_scene.tscn",
+	&"shop": "res://scenes/shop/shop_scene.tscn",
+	&"event": "res://scenes/event/event_scene.tscn",
+	&"treasure": "res://scenes/treasure/treasure_scene.tscn",
 }
 
 var current_scene_key: StringName = &"main_menu"

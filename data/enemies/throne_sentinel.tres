@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"throne_sentinel"
+enemy_name = "Throne Sentinel"
+max_hp = 60
+act = 3
+is_elite = false
+is_boss = false
+initial_state = &"halberd"
+ai_states = {
+&"brace": {
+"intent": {
+"block": 10,
+"type": 2
+},
+"next_state": &"intimidate"
+},
+&"halberd": {
+"intent": {
+"damage": 12,
+"type": 0
+},
+"next_state": &"brace"
+},
+&"intimidate": {
+"intent": {
+"amount": 2,
+"status": 3,
+"target": "player",
+"type": 5
+},
+"next_state": &"halberd"
+}
+}

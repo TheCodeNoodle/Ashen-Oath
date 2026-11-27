@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RelicData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/relic_data.gd" id="1_relic"]
+
+[resource]
+script = ExtResource("1_relic")
+id = &"gilded_oathstone"
+relic_name = "Gilded Oathstone"
+description = "Gain 8 additional Gold after every combat."
+rarity = 1
+trigger = 8
+effect_params = {
+"gold": 8
+}

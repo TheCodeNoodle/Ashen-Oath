@@ -15,16 +15,25 @@ signal act_changed(new_act: int)
 const DEFAULT_MAX_HP: int = 70
 const DEFAULT_BASE_ENERGY: int = 3
 const DEFAULT_MAX_OATH_CHARGES: int = 10
-const DEFAULT_STARTING_GOLD: int = 100
+const DEFAULT_STARTING_GOLD: int = 50
 const BASE_CARD_REMOVAL_COST: int = 75
 const MAX_OATHS: int = 3
 const MAX_ACTS: int = 3
 
+const ACT_TITLES: Dictionary = {
+	1: "Act I: The Forsaken Lands",
+	2: "Act II: The Withered Kingdom",
+	3: "Act III: The Hollow Throne",
+}
+
 var in_run: bool = false
+var run_victory: bool = false
 var run_seed: int = 0
 var current_act: int = 1
 var current_floor: int = 0
 var active_oath_id: StringName = &"none"
+var current_node_type: int = GameEnums.MapNodeType.NORMAL_COMBAT
+var node_resolved: bool = true
 
 var max_hp: int = DEFAULT_MAX_HP
 var current_hp: int = DEFAULT_MAX_HP
@@ -36,7 +45,7 @@ var max_oath_charges: int = DEFAULT_MAX_OATH_CHARGES
 var master_deck: Array[CardData] = []
 var relics: Array[RelicData] = []
 var active_oaths: Array[OathData] = []
-## Placeholder dictionary for branching map progression state.
+## Serialized branching map progression state for the current Act.
 var map_state: Dictionary = {}
 
 
@@ -45,9 +54,12 @@ func start_new_run(oath_id: StringName = &"none", custom_seed: int = 0) -> void:
 	seed(run_seed)
 
 	in_run = true
+	run_victory = false
 	current_act = 1
 	current_floor = 0
 	active_oath_id = oath_id
+	current_node_type = GameEnums.MapNodeType.NORMAL_COMBAT
+	node_resolved = true
 
 	max_hp = DEFAULT_MAX_HP
 	current_hp = max_hp
@@ -74,7 +86,46 @@ func start_new_run(oath_id: StringName = &"none", custom_seed: int = 0) -> void:
 
 func end_run(victory: bool) -> void:
 	in_run = false
+	run_victory = victory
 	run_ended.emit(victory)
+
+
+func get_act_title(act_num: int = current_act) -> String:
+	return str(ACT_TITLES.get(act_num, "Act %d" % act_num))
+
+
+func enter_map_node(node_id: String, node_type: int, floor_num: int) -> void:
+	current_node_type = node_type
+	current_floor = floor_num
+	node_resolved = false
+	if not map_state.is_empty():
+		map_state["current_node_id"] = node_id
+		var visited: Array = map_state.get("visited_node_ids", [])
+		if not visited.has(node_id):
+			visited.append(node_id)
+		map_state["visited_node_ids"] = visited
+
+
+func mark_current_node_resolved() -> void:
+	node_resolved = true
+
+
+func get_resume_scene_key() -> StringName:
+	if node_resolved or map_state.get("current_node_id", "") == "":
+		return &"map"
+	match current_node_type:
+		GameEnums.MapNodeType.NORMAL_COMBAT, GameEnums.MapNodeType.ELITE_COMBAT, GameEnums.MapNodeType.BOSS:
+			return &"combat"
+		GameEnums.MapNodeType.REST_SITE:
+			return &"rest"
+		GameEnums.MapNodeType.SHOP:
+			return &"shop"
+		GameEnums.MapNodeType.EVENT:
+			return &"event"
+		GameEnums.MapNodeType.TREASURE:
+			return &"treasure"
+		_:
+			return &"map"
 
 
 func modify_hp(delta: int) -> void:
@@ -224,6 +275,8 @@ func advance_act() -> void:
 	if current_act < MAX_ACTS:
 		current_act += 1
 		current_floor = 0
+		current_node_type = GameEnums.MapNodeType.NORMAL_COMBAT
+		node_resolved = true
 		map_state.clear()
 		act_changed.emit(current_act)
 
@@ -249,10 +302,13 @@ func to_save_dict() -> Dictionary:
 
 	return {
 		"in_run": in_run,
+		"run_victory": run_victory,
 		"run_seed": run_seed,
 		"current_act": current_act,
 		"current_floor": current_floor,
 		"active_oath_id": String(active_oath_id),
+		"current_node_type": current_node_type,
+		"node_resolved": node_resolved,
 		"max_hp": max_hp,
 		"current_hp": current_hp,
 		"gold": gold,
@@ -276,10 +332,13 @@ func from_save_dict(
 		return false
 
 	in_run = bool(data.get("in_run", false))
+	run_victory = bool(data.get("run_victory", false))
 	run_seed = int(data.get("run_seed", 0))
 	current_act = int(data.get("current_act", 1))
 	current_floor = int(data.get("current_floor", 0))
 	active_oath_id = StringName(str(data.get("active_oath_id", "none")))
+	current_node_type = int(data.get("current_node_type", GameEnums.MapNodeType.NORMAL_COMBAT))
+	node_resolved = bool(data.get("node_resolved", true))
 
 	max_hp = maxi(1, int(data.get("max_hp", DEFAULT_MAX_HP)))
 	current_hp = clampi(int(data.get("current_hp", max_hp)), 0, max_hp)

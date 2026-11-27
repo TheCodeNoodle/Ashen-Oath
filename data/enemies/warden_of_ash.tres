@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"warden_of_ash"
+enemy_name = "Warden of Ash"
+max_hp = 110
+act = 1
+is_elite = false
+is_boss = true
+initial_state = &"slam"
+ai_states = {
+&"ember_curse": {
+"intent": {
+"amount": 4,
+"status": 6,
+"target": "player",
+"type": 5
+},
+"next_state": &"reckoning"
+},
+&"reckoning": {
+"intent": {
+"damage": 7,
+"hits": 2,
+"type": 1
+},
+"next_state": &"slam"
+},
+&"shield_wall": {
+"intent": {
+"block": 12,
+"type": 2
+},
+"next_state": &"ember_curse"
+},
+&"slam": {
+"intent": {
+"damage": 12,
+"type": 0
+},
+"next_state": &"shield_wall"
+}
+}

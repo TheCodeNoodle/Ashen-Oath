@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"hollow_king"
+enemy_name = "The Hollow King"
+max_hp = 180
+act = 3
+is_elite = false
+is_boss = true
+initial_state = &"crown_ward"
+ai_states = {
+&"crown_ward": {
+"intent": {
+"block": 16,
+"type": 2
+},
+"next_state": &"siphon"
+},
+&"frenzy": {
+"intent": {
+"damage": 8,
+"hits": 3,
+"type": 1
+},
+"next_state": &"crown_ward"
+},
+&"judgment": {
+"intent": {
+"damage": 20,
+"type": 0
+},
+"next_state": &"frenzy"
+},
+&"siphon": {
+"intent": {
+"amount": 2,
+"status": 2,
+"target": "player",
+"type": 5
+},
+"next_state": &"judgment"
+}
+}

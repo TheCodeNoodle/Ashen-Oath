@@ -96,7 +96,7 @@ func _connect_signals() -> void:
 	close_oaths_button.pressed.connect(func() -> void: oaths_modal_overlay.visible = false)
 	skip_reward_button.pressed.connect(_on_skip_reward_pressed)
 	end_turn_button.pressed.connect(_on_end_turn_pressed)
-	next_encounter_button.pressed.connect(_start_next_encounter)
+	next_encounter_button.pressed.connect(_on_continue_after_combat_pressed)
 	return_menu_button.pressed.connect(_on_return_menu_pressed)
 
 	GameState.hp_changed.connect(_on_player_hp_changed)
@@ -121,7 +121,16 @@ func _start_next_encounter() -> void:
 	_selected_hand_index = -1
 	outcome_overlay.visible = false
 
-	var enemies: Array[EnemyData] = _build_encounter_enemies(_encounter_number)
+	var enemies: Array[EnemyData]
+	if not GameState.map_state.is_empty():
+		enemies = RunContentHelper.get_encounter_enemies(
+			GameState.current_act,
+			GameState.current_node_type,
+			GameState.current_floor
+		)
+	else:
+		enemies = _build_encounter_enemies(_encounter_number)
+
 	combat_manager.start_combat(enemies)
 	_refresh_top_hud()
 
@@ -276,27 +285,66 @@ func _on_combat_ended(victory: bool) -> void:
 
 	outcome_overlay.visible = true
 	if victory:
+		var is_map_run: bool = not GameState.map_state.is_empty()
+		var node_type: int = GameState.current_node_type if is_map_run else GameEnums.MapNodeType.NORMAL_COMBAT
+		var gold_gain: int = RunContentHelper.get_combat_gold_reward(node_type)
+		GameState.modify_gold(gold_gain)
+
+		var bonus_relic: RelicData = null
+		if node_type == GameEnums.MapNodeType.ELITE_COMBAT or (node_type == GameEnums.MapNodeType.BOSS and GameState.current_act < GameState.MAX_ACTS):
+			bonus_relic = RunContentHelper.get_random_unowned_relic(GameState)
+			if bonus_relic != null:
+				GameState.add_relic(bonus_relic)
+
+		var reward_summary := "Gained %d Gold." % gold_gain
+		if bonus_relic != null:
+			reward_summary += "\nRelic Reward: %s (%s)" % [bonus_relic.relic_name, bonus_relic.description]
+
+		if is_map_run and node_type == GameEnums.MapNodeType.BOSS and GameState.current_act >= GameState.MAX_ACTS:
+			# Defeated Act III Final Boss!
+			GameState.end_run(true)
+			SaveManager.delete_saved_run()
+			reward_section.visible = false
+			outcome_title_label.text = "RUN VICTORY!"
+			outcome_details_label.text = (
+				"You conquered %s and defeated The Hollow King!\nFinal HP: %d / %d | Gold: %d | Deck: %d cards"
+				% [GameState.get_act_title(3), GameState.current_hp, GameState.max_hp, GameState.gold, GameState.master_deck.size()]
+			)
+			next_encounter_button.visible = false
+			return_menu_button.grab_focus()
+			return
+
+		if is_map_run:
+			if node_type == GameEnums.MapNodeType.BOSS:
+				GameState.advance_act()
+				next_encounter_button.text = "Proceed to %s" % GameState.get_act_title()
+			else:
+				GameState.mark_current_node_resolved()
+				next_encounter_button.text = "Return to Map"
+		else:
+			next_encounter_button.text = "Next Test Encounter"
+
 		outcome_title_label.text = "VICTORY"
 		outcome_details_label.text = (
-			"Encounter %d cleared! Remaining HP: %d / %d | Gold: %d"
-			% [_encounter_number, GameState.current_hp, GameState.max_hp, GameState.gold]
+			"Encounter cleared! Remaining HP: %d / %d | Total Gold: %d\n%s"
+			% [GameState.current_hp, GameState.max_hp, GameState.gold, reward_summary]
 		)
-		_show_card_rewards()
+		_show_card_rewards(RunContentHelper.get_combat_reward_weights(node_type))
 		SaveManager.save_run()
 	else:
 		SaveManager.delete_saved_run()
 		reward_section.visible = false
 		outcome_title_label.text = "DEFEAT"
-		outcome_details_label.text = "You fell in combat on Encounter %d." % _encounter_number
+		outcome_details_label.text = "You fell in combat."
 		next_encounter_button.visible = false
 		return_menu_button.grab_focus()
 
 
-func _show_card_rewards() -> void:
+func _show_card_rewards(rarity_weights: Dictionary = CardRewardGenerator.DEFAULT_RARITY_WEIGHTS) -> void:
 	for child in reward_cards_hbox.get_children():
 		child.queue_free()
 
-	_current_reward_choices = CardRewardGenerator.generate_card_choices(3)
+	_current_reward_choices = CardRewardGenerator.generate_card_choices(3, [], rarity_weights)
 	reward_section.visible = true
 	next_encounter_button.visible = false
 
@@ -330,6 +378,13 @@ func _finish_reward_step() -> void:
 	reward_section.visible = false
 	next_encounter_button.visible = true
 	next_encounter_button.grab_focus()
+
+
+func _on_continue_after_combat_pressed() -> void:
+	if not GameState.map_state.is_empty() or GameState.current_act > 1:
+		SceneManager.change_scene(&"map")
+	else:
+		_start_next_encounter()
 
 
 func _open_deck_modal() -> void:
