@@ -1,0 +1,291 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/combat_scene.gd" id="1_combat_ui"]
+[ext_resource type="Script" path="res://core/combat_manager.gd" id="2_combat_mgr"]
+
+[node name="CombatScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_combat_ui")
+
+[node name="CombatManager" type="Node" parent="."]
+script = ExtResource("2_combat_mgr")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0784314, 0.0666667, 0.0941176, 1)
+
+[node name="MainMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="RootVBox" type="VBoxContainer" parent="MainMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TopHudPanel" type="PanelContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+
+[node name="HudMargin" type="MarginContainer" parent="MainMargin/RootVBox/TopHudPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="HudHBox" type="HBoxContainer" parent="MainMargin/RootVBox/TopHudPanel/HudMargin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="HPLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "HP: 70 / 70"
+
+[node name="BlockLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Block: 0"
+
+[node name="EnergyLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Energy: 3 / 3"
+
+[node name="OathLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Oath Charges: 0 / 5"
+
+[node name="RelicsLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Relics: None"
+
+[node name="PlayerStatusLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Statuses: None"
+
+[node name="TurnLabel" type="Label" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Turn 1 | Player Turn"
+
+[node name="MenuButton" type="Button" parent="MainMargin/RootVBox/TopHudPanel/HudMargin/HudHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Main Menu"
+
+[node name="ArenaHBox" type="HBoxContainer" parent="MainMargin/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="PlayerPanel" type="PanelContainer" parent="MainMargin/RootVBox/ArenaHBox"]
+custom_minimum_size = Vector2(240, 300)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="PlayerMargin" type="MarginContainer" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="PlayerVBox" type="VBoxContainer" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="PlayerSpritePlaceholder" type="ColorRect" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin/PlayerVBox"]
+custom_minimum_size = Vector2(140, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(0.227451, 0.360784, 0.494118, 1)
+
+[node name="PlayerHPBar" type="ProgressBar" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin/PlayerVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+max_value = 70.0
+value = 70.0
+show_percentage = false
+
+[node name="PlayerArenaLabel" type="Label" parent="MainMargin/RootVBox/ArenaHBox/PlayerPanel/PlayerMargin/PlayerVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Player
+HP: 70/70 | Block: 0"
+horizontal_alignment = 1
+
+[node name="EnemiesContainer" type="HBoxContainer" parent="MainMargin/RootVBox/ArenaHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="HintLabel" type="Label" parent="MainMargin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = "Click a card to play it."
+horizontal_alignment = 1
+
+[node name="BottomBar" type="HBoxContainer" parent="MainMargin/RootVBox"]
+custom_minimum_size = Vector2(0, 195)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="DrawPilePanel" type="PanelContainer" parent="MainMargin/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(115, 0)
+layout_mode = 2
+
+[node name="DrawPileLabel" type="Label" parent="MainMargin/RootVBox/BottomBar/DrawPilePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Draw
+0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HandScroll" type="ScrollContainer" parent="MainMargin/RootVBox/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+vertical_scroll_mode = 0
+
+[node name="HandContainer" type="HBoxContainer" parent="MainMargin/RootVBox/BottomBar/HandScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="RightPilesVBox" type="VBoxContainer" parent="MainMargin/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PilesRow" type="HBoxContainer" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="DiscardPanel" type="PanelContainer" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DiscardPileLabel" type="Label" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow/DiscardPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Discard
+0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExhaustPanel" type="PanelContainer" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ExhaustPileLabel" type="Label" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox/PilesRow/ExhaustPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Exhaust
+0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndTurnButton" type="Button" parent="MainMargin/RootVBox/BottomBar/RightPilesVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "End Turn"
+
+[node name="OutcomeOverlay" type="CenterContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OutcomePanel" type="PanelContainer" parent="OutcomeOverlay"]
+custom_minimum_size = Vector2(440, 260)
+layout_mode = 2
+
+[node name="OutcomeMargin" type="MarginContainer" parent="OutcomeOverlay/OutcomePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="OutcomeVBox" type="VBoxContainer" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="OutcomeTitleLabel" type="Label" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="OutcomeDetailsLabel" type="Label" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Encounter cleared."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="NextEncounterButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Next Test Encounter"
+
+[node name="ReturnMenuButton" type="Button" parent="OutcomeOverlay/OutcomePanel/OutcomeMargin/OutcomeVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Return to Main Menu"

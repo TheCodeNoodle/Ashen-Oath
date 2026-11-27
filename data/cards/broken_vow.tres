@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"broken_vow"
+card_name = "Broken Vow"
+description = "Gain 2 Energy. Lose 3 HP."
+card_type = 1
+rarity = 0
+target_type = 3
+cost = 0
+hp_loss = 3
+energy_gain = 2

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"ashen_priest"
+enemy_name = "Ashen Priest"
+max_hp = 55
+act = 1
+is_elite = false
+is_boss = false
+initial_state = &"hex_burn"
+ai_states = {
+&"curse_vulnerable": {
+"intent": {
+"amount": 2,
+"status": 2,
+"target": "player",
+"type": 5
+},
+"next_state": &"mend"
+},
+&"hex_burn": {
+"intent": {
+"amount": 3,
+"status": 6,
+"target": "player",
+"type": 5
+},
+"next_state": &"curse_vulnerable"
+},
+&"mend": {
+"intent": {
+"heal": 8,
+"type": 7
+},
+"next_state": &"hex_burn"
+}
+}

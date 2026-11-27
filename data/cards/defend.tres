@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/card_data.gd" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+id = &"defend"
+card_name = "Defend"
+description = "Gain 5 Block."
+card_type = 1
+rarity = 0
+target_type = 3
+cost = 1
+base_block = 5

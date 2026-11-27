@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"cinder_hound"
+enemy_name = "Cinder Hound"
+max_hp = 28
+act = 1
+is_elite = false
+is_boss = false
+intent_pattern = Array[Dictionary]([{
+"damage": 3,
+"hits": 2,
+"type": 1
+}, {
+"amount": 2,
+"status": 0,
+"target": "self",
+"type": 4
+}, {
+"damage": 6,
+"type": 0
+}])
+randomize_pattern = false

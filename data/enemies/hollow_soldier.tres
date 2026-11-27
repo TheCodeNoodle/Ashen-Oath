@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"hollow_soldier"
+enemy_name = "Hollow Soldier"
+max_hp = 35
+act = 1
+is_elite = false
+is_boss = false
+initial_state = &"attack"
+ai_states = {
+&"attack": {
+"intent": {
+"damage": 7,
+"type": 0
+},
+"next_state": &"defend"
+},
+&"defend": {
+"intent": {
+"block": 6,
+"type": 2
+},
+"next_state": &"attack"
+}
+}

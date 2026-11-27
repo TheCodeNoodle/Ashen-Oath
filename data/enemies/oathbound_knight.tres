@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/resources/enemy_data.gd" id="1_enemy"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"oathbound_knight"
+enemy_name = "Oathbound Knight"
+max_hp = 85
+act = 1
+is_elite = true
+is_boss = false
+initial_state = &"defend"
+ai_states = {
+&"charge": {
+"intent": {
+"amount": 3,
+"label": "Charging (+3 Strength)",
+"status": 0,
+"type": 4
+},
+"next_state": &"heavy_attack"
+},
+&"defend": {
+"intent": {
+"block": 10,
+"type": 2
+},
+"next_state": &"normal_attack"
+},
+&"heavy_attack": {
+"intent": {
+"damage": 18,
+"type": 0
+},
+"next_state": &"defend"
+},
+&"normal_attack": {
+"intent": {
+"damage": 11,
+"type": 0
+},
+"next_state": &"charge"
+}
+}
